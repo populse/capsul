@@ -128,6 +128,7 @@ class SQLiteDataSelector(DataParser):
             t0 = time.time()
 
         proc, procname, param = self.get_process(dtype, dfilt)
+        resfilt = re.compile(sfilt if sfilt else '.*')
 
         data = []
         cols = [x[1] for x in self.db.execute('PRAGMA table_info(files)')]
@@ -166,11 +167,13 @@ class SQLiteDataSelector(DataParser):
                 path = osp.join(self.database, atts['filename'])
                 del atts['filename']
                 do_add = True
-                if sfilt and sfilt != 'absent':
+                if sfilt and not resfilt.match('absent'):
                     status = self.status_str[self.file_status(path, dtype)]
-                    if status != sfilt:
+                    # print('status:', status, ', match:', resfilt.match(status))
+                    if not resfilt.match(status):
                         do_add = False
                 if do_add:
+                    # print('append', path)
                     data.append({'attributes': atts, 'path': path})
             break  # procname found, don't continue search
 

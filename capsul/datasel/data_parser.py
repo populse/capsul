@@ -105,6 +105,7 @@ class DataParser(DataSelector):
             t0 = t1
 
         redfilt = {k: re.compile(v) for k, v in dfilt.items()}
+        resfilt = re.compile(sfilt if sfilt else '.*')
 
         for p in paths:
             for fom_type in ('input', 'output'):
@@ -172,9 +173,9 @@ class DataParser(DataSelector):
                     atts[2].update(com_att)
                 if atts is not None:
                     do_add = True
-                    if sfilt and sfilt != 'absent':
+                    if sfilt and not resfilt.match('absent'):
                         status = self.status_str[self.file_status(p, dtype)]
-                        if status != sfilt:
+                        if not resfilt.match(status):
                             do_add = False
                     if do_add:
                         yield {'attributes': atts[2], 'path': p}
@@ -217,6 +218,7 @@ class DataFilter(DataSelector):
             t0 = time.time()
 
         refilt = {k: re.compile(v) for k, v in dfilt.items()}
+        resfilt = re.compile(sfilt if sfilt else '.*')
 
         for patt in self.upstream_selector.find_items(dtype, dfilt, sfilt):
             keep = True
@@ -243,9 +245,9 @@ class DataFilter(DataSelector):
                 continue
 
             do_add = True
-            if sfilt and sfilt != 'absent':
+            if sfilt and not resfilt.match('absent'):
                 status = self.status_str[self.file_status(patt['path'], dtype)]
-                if status != sfilt:
+                if not resfilt.match(status):
                     do_add = False
             if do_add:
                 yield patt

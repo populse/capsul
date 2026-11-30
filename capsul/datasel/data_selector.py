@@ -220,7 +220,7 @@ class DataSelector:
 
     def prepare_filters(self):
         data_filters = [{} for i in range(len(self.data_types))]
-        self.status_filters = [{} for i in range(len(self.data_types))]
+        self.status_filters = [None for i in range(len(self.data_types))]
         self.need_status = False
         if self.data_filters:
             if isinstance(self.data_filters, str):
