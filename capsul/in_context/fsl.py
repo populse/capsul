@@ -20,8 +20,6 @@ The appropriate path and eventually prefix are added from the configuration
 of the ExecutionContext.
 '''
 
-from __future__ import absolute_import
-
 import os
 import os.path as osp
 import soma.subprocess
@@ -80,7 +78,7 @@ def fsl_command_with_environment(command, use_prefix=True,
             cmd = [shell, '-c',
                 'export FSLDIR="{0}"; export PATH="{0}/bin:$PATH"; . {0}/etc/fslconf/fsl.sh;exec {1}{2} '.format(
                     fsldir, fsl_prefix, command[0]) + \
-                    ' '.join("'%s'" % i.replace("'", "\\'") for i in command[1:])]
+                    ' '.join("'%s'" % str(i).replace("'", "\\'") for i in command[1:])]
     else:
         cmd = ['%s%s%s' % (dir_prefix,
                            fsl_prefix,
