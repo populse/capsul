@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+    <title>CAPSUL &#8212; CAPSUL - Chain algorithm in pipelines and execute in many contexts</title>
+  <!-- htmltitle is before nature.css - we use this hack to load bootstrap first -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="../../../_static/css/bootstrap.min.css" media="screen" />
+  <link rel="stylesheet" href="../../../_static/css/bootstrap-responsive.css"/>
+  <link rel="icon" href="../../../_static/capsul_logo.svg"/>
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=f0b81668" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+    
+    <script src="../../../_static/documentation_options.js?v=727d2f68"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+
+  <!-- sidebar -->
+  
+   
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="../../../_static/js/bootstrap.min.js" type="application/javascript"></script>
+
+  <script type="application/javascript">
+    $("div.buttonNext, div.buttonPrevious").hover(
+       function () {
+           $(this).css('background-color', '#FF9C34');
+       },
+       function () {
+           $(this).css('background-color', '#A7D6E2');
+       }
+    );
+    var bodywrapper = $('.bodywrapper');
+    var sidebarbutton = $('#sidebarbutton');
+    sidebarbutton.css({'height': '900px'});
+  </script>
+
+  <div class="header" style="display: inline; width: 80%; margin-left:10%;">
+    <a href="../../../index.html">
+    <img src="../../../_static/capsul_logo.svg" alt="Capsul logo" style="display: inline; height:4em;"/>
+    </a >
+    <div class="navbar" style="display: inline;">
+      <ul>
+        <li><a href="../../../index.html">Home</a></li>
+        <li><a href="../../../installation.html">Installation</a></li>
+        <li class="btn-li">
+          <div class="btn-group">
+            <a href="../../../documentation.html">Documentation</a>
+            <a class="btn dropdown-toggle" data-toggle="dropdown">
+              <span class="caret"></span>
+            </a>
+            <ul class="dropdown-menu">
+              <li class="link-title">CAPSUL</li>
+              <li><a href="../../../user_guide_tree/index.html">User guide</a></li>
+              <li><a href="../../../api/index.html">API</a></li>
+            </ul>
+          </div>
+        </li>
+        <li>
+          <!-- form action="search.html" method="get" style="display: inline-block;"></form>
+            <input type="text" class="search-header" name="q" placeholder="search documentation..." value=""></input>
+            <button type="submit" >search</button>
+          </form -->
+          <form class="search_box" method="get" action="http://www.google.com/search" style="display: inline-block;">
+            <input class="search-header" type="text" name="q" placeholder="search documentation..." />
+            <input class="submit" type="image" src="../../../_static/find_read.png" value="Search" />
+            <input type="hidden" name="sitesearch" value="brainvisa.info/capsul" />
+          </form>
+        </li>
+      </ul>
+    </div> <!-- end navbar -->
+  </div>
+
+
+  </head><body>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../../genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="../../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="../../../index.html">CAPSUL</a> &#187;</li>
+          <li class="nav-item nav-item-1"><a href="../../index.html" accesskey="U">Module code</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">CAPSUL</a></li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <h1>Source code for capsul.datasel.data_parser</h1><div class="highlight"><pre>
+<span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.data_selector</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataSelector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">capsul.attributes.completion_engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProcessCompletionEngine</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">soma.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">reglob</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os.path</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">osp</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+
+<div class="viewcode-block" id="DataParser">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.data_parser.DataParser">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DataParser</span><span class="p">(</span><span class="n">DataSelector</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">''' Data selector which will parse existing files on a filesystem based on</span>
+<span class="sd">    the :py:mod:`FOM description system &lt;soma.fom&gt;`.</span>
+
+<span class="sd">    The parser allows to perform filtering in the same time, ie will somewhat</span>
+<span class="sd">    avoid to walk into directories trees where nothing has to be found, but</span>
+<span class="sd">    this optimization is severly limited (patterns are built, then we make use</span>
+<span class="sd">    of :py:func:`glob.glob`).</span>
+
+<span class="sd">    Filters values, given using ``data_filters`` are regular expressions,</span>
+<span class="sd">    that is if you are looking for exact</span>
+<span class="sd">    ``subject = "charles-axel"``, you should use:</span>
+<span class="sd">    ``{"subject": "^charles-axel$"}`` to avoid fortuitous matches.</span>
+<span class="sd">    '''</span>
+
+    <span class="n">selector_name</span> <span class="o">=</span> <span class="s1">'parser'</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">dfilt</span><span class="p">):</span>
+        <span class="n">engine</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_engine</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="s1">'_modules_data'</span><span class="p">)</span> \
+                <span class="ow">or</span> <span class="s1">'fom'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">engine</span><span class="o">.</span><span class="n">_modules_data</span><span class="p">:</span>
+            <span class="n">engine</span><span class="o">.</span><span class="n">load_modules</span><span class="p">([</span><span class="s1">'fom'</span><span class="p">,</span> <span class="s1">'axon'</span><span class="p">])</span>
+        <span class="k">with</span> <span class="n">engine</span><span class="o">.</span><span class="n">settings</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+            <span class="n">config</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="s1">'fom'</span><span class="p">,</span> <span class="s1">'global'</span><span class="p">)</span>
+            <span class="n">config</span><span class="o">.</span><span class="n">input_fom</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fom</span>
+            <span class="n">config</span><span class="o">.</span><span class="n">output_fom</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fom</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">database</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">config</span><span class="o">.</span><span class="n">input_directory</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">database</span>
+                <span class="n">config</span><span class="o">.</span><span class="n">output_directory</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">database</span>
+
+        <span class="n">procname</span><span class="p">,</span> <span class="n">param</span> <span class="o">=</span> <span class="n">dtype</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s1">'.'</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+        <span class="c1"># use a cached process with its completion to speed up</span>
+        <span class="c1"># repeated parameters scan on the same process</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'_cached_procs'</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_cached_procs</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="n">procname</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cached_procs</span><span class="p">:</span>
+            <span class="n">proc</span><span class="p">,</span> <span class="n">cached_atts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cached_procs</span><span class="p">[</span><span class="n">procname</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">proc</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">get_process_instance</span><span class="p">(</span><span class="n">procname</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_cached_procs</span><span class="p">[</span><span class="n">procname</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">proc</span><span class="p">,</span> <span class="n">dfilt</span><span class="p">]</span>
+            <span class="n">cached_atts</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">cached_atts</span> <span class="o">!=</span> <span class="n">dfilt</span><span class="p">:</span>
+            <span class="n">pc</span> <span class="o">=</span> <span class="n">ProcessCompletionEngine</span><span class="o">.</span><span class="n">get_completion_engine</span><span class="p">(</span><span class="n">proc</span><span class="p">)</span>
+            <span class="n">att</span> <span class="o">=</span> <span class="n">pc</span><span class="o">.</span><span class="n">get_attribute_values</span><span class="p">()</span>
+            <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">att</span><span class="o">.</span><span class="n">user_traits</span><span class="p">()</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">val</span> <span class="o">=</span> <span class="s1">'.*'</span>
+                <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">dfilt</span><span class="p">:</span>
+                    <span class="n">val</span> <span class="o">=</span> <span class="n">dfilt</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">val</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'^'</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">val</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'.*'</span><span class="p">):</span>
+                        <span class="n">val</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'.*</span><span class="si">{</span><span class="n">val</span><span class="si">}</span><span class="s1">'</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">val</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">'$'</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">val</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'.*'</span><span class="p">):</span>
+                        <span class="n">val</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">val</span><span class="si">}</span><span class="s1">.*'</span>
+                <span class="nb">setattr</span><span class="p">(</span><span class="n">att</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">val</span><span class="p">)</span>
+            <span class="c1"># print('completion values:', att.export_to_dict())</span>
+            <span class="n">pc</span><span class="o">.</span><span class="n">complete_parameters</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_cached_procs</span><span class="p">[</span><span class="n">procname</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">dfilt</span>
+
+        <span class="k">return</span> <span class="n">proc</span><span class="p">,</span> <span class="n">procname</span><span class="p">,</span> <span class="n">param</span>
+
+<div class="viewcode-block" id="DataParser.find_items">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.data_parser.DataParser.find_items">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">find_items</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">dfilt</span><span class="p">,</span> <span class="n">sfilt</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        '''</span>
+        <span class="n">profile</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">if</span> <span class="n">profile</span><span class="p">:</span>
+            <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+
+        <span class="n">proc</span><span class="p">,</span> <span class="n">procname</span><span class="p">,</span> <span class="n">param</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_process</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">dfilt</span><span class="p">)</span>
+        <span class="n">engine</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_engine</span><span class="p">()</span>
+
+        <span class="n">short_procname</span> <span class="o">=</span> <span class="n">procname</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s1">'.'</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">path_pat</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">proc</span><span class="p">,</span> <span class="n">param</span><span class="p">)</span>
+        <span class="c1"># print('path_pat:', path_pat)</span>
+        <span class="k">if</span> <span class="n">profile</span><span class="p">:</span>
+            <span class="n">t1</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">'    t1 (compl):'</span><span class="p">,</span> <span class="n">t1</span> <span class="o">-</span> <span class="n">t0</span><span class="p">)</span>
+            <span class="n">t0</span> <span class="o">=</span> <span class="n">t1</span>
+
+        <span class="n">exhaustive_parse</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">upstream_selector</span><span class="p">:</span>
+            <span class="k">def</span><span class="w"> </span><span class="nf">walk_upstream</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">dfilt</span><span class="p">,</span> <span class="n">sfilt</span><span class="p">):</span>
+                <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">upstream_selector</span><span class="o">.</span><span class="n">find_items</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">dfilt</span><span class="p">,</span>
+                                                              <span class="n">sfilt</span><span class="p">):</span>
+                    <span class="k">yield</span> <span class="n">item</span><span class="p">[</span><span class="s1">'path'</span><span class="p">]</span>
+
+            <span class="n">paths</span> <span class="o">=</span> <span class="n">walk_upstream</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">dfilt</span><span class="p">,</span> <span class="n">sfilt</span><span class="p">)</span>
+            <span class="n">exhaustive_parse</span> <span class="o">=</span> <span class="kc">True</span>
+
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">paths</span> <span class="o">=</span> <span class="n">reglob</span><span class="o">.</span><span class="n">reglob</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">database</span><span class="p">,</span>
+                                  <span class="n">osp</span><span class="o">.</span><span class="n">relpath</span><span class="p">(</span><span class="n">path_pat</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">database</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">profile</span><span class="p">:</span>
+            <span class="n">t1</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">'    t2 (glob) :'</span><span class="p">,</span> <span class="n">t1</span> <span class="o">-</span> <span class="n">t0</span><span class="p">)</span>
+            <span class="n">t0</span> <span class="o">=</span> <span class="n">t1</span>
+
+        <span class="n">redfilt</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">dfilt</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+        <span class="n">resfilt</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">sfilt</span> <span class="k">if</span> <span class="n">sfilt</span> <span class="k">else</span> <span class="s1">'.*'</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">paths</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">fom_type</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'input'</span><span class="p">,</span> <span class="s1">'output'</span><span class="p">):</span>
+                <span class="n">pta</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">_modules_data</span><span class="p">[</span><span class="s1">'fom'</span><span class="p">][</span><span class="s1">'fom_pta'</span><span class="p">][</span><span class="n">fom_type</span><span class="p">]</span>
+                <span class="n">attl</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">pta</span><span class="o">.</span><span class="n">parse_path</span><span class="p">(</span><span class="n">osp</span><span class="o">.</span><span class="n">relpath</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">database</span><span class="p">)))</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">attl</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="k">continue</span>  <span class="c1"># pattern does not match</span>
+                <span class="n">atts</span> <span class="o">=</span> <span class="kc">None</span>
+                <span class="c1"># print('path:', p, 'attl:', len(attl), ', proc:', procname, short_procname)</span>
+                <span class="k">if</span> <span class="n">exhaustive_parse</span><span class="p">:</span>
+                    <span class="c1"># filter dfilt here because path_pat has not been used</span>
+                    <span class="n">fatts</span> <span class="o">=</span> <span class="p">[]</span>
+                    <span class="k">for</span> <span class="n">att</span> <span class="ow">in</span> <span class="n">attl</span><span class="p">:</span>
+                        <span class="n">keep</span> <span class="o">=</span> <span class="kc">True</span>
+                        <span class="n">attd</span> <span class="o">=</span> <span class="n">att</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+                        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">redfilt</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                            <span class="n">found</span> <span class="o">=</span> <span class="kc">False</span>
+                            <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">attd</span><span class="p">:</span>
+                                <span class="n">va</span> <span class="o">=</span> <span class="n">attd</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+                                <span class="n">found</span> <span class="o">=</span> <span class="kc">True</span>
+                                <span class="k">if</span> <span class="ow">not</span> <span class="n">v</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">va</span><span class="p">):</span>
+                                    <span class="n">keep</span> <span class="o">=</span> <span class="kc">False</span>
+                                    <span class="k">break</span>
+                            <span class="k">if</span> <span class="ow">not</span> <span class="n">keep</span><span class="p">:</span>
+                                <span class="k">break</span>
+                            <span class="k">if</span> <span class="ow">not</span> <span class="n">found</span><span class="p">:</span>
+                                <span class="c1"># no key matches the resquested one: reject</span>
+                                <span class="c1"># (this behaviour is sometimes questionable if k is a</span>
+                                <span class="c1"># pattern)</span>
+                                <span class="n">keep</span> <span class="o">=</span> <span class="kc">False</span>
+                                <span class="k">break</span>
+                        <span class="k">else</span><span class="p">:</span>
+                            <span class="n">keep</span> <span class="o">=</span> <span class="kc">True</span>
+                        <span class="k">if</span> <span class="n">keep</span><span class="p">:</span>
+                            <span class="n">fatts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">att</span><span class="p">)</span>
+                    <span class="n">attl</span> <span class="o">=</span> <span class="n">fatts</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">attl</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">exhaustive_parse</span><span class="p">:</span>
+                    <span class="n">atts</span> <span class="o">=</span> <span class="n">attl</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">com_att</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># keep common attributes across PTAs</span>
+                    <span class="n">dif_att</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+                    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">attl</span><span class="p">:</span>
+                        <span class="n">att</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+                        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">att</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                            <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">dif_att</span><span class="p">:</span>
+                                <span class="k">continue</span>
+                            <span class="k">if</span> <span class="n">v</span> <span class="o">!=</span> <span class="s1">'*'</span><span class="p">:</span>
+                                <span class="k">if</span> <span class="n">com_att</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="o">!=</span> <span class="n">v</span><span class="p">:</span>
+                                    <span class="n">dif_att</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+                                    <span class="k">del</span> <span class="n">com_att</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+                                <span class="k">else</span><span class="p">:</span>
+                                    <span class="n">com_att</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">v</span>
+                    <span class="n">attl_filt</span> <span class="o">=</span> <span class="p">[</span><span class="n">item</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">attl</span>
+                                 <span class="k">if</span> <span class="n">item</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="s1">'fom_process'</span><span class="p">]</span> <span class="ow">in</span> <span class="p">(</span><span class="n">procname</span><span class="p">,</span>
+                                                               <span class="n">short_procname</span><span class="p">)</span>
+                                 <span class="ow">and</span> <span class="n">item</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="s1">'fom_parameter'</span><span class="p">]</span> <span class="o">==</span> <span class="n">param</span><span class="p">]</span>
+                    <span class="c1"># print('attl_filt:', attl_filt)</span>
+                    <span class="k">if</span> <span class="n">exhaustive_parse</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">attl_filt</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                        <span class="c1"># not the searched one</span>
+                        <span class="k">continue</span>
+                    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">attl_filt</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+                        <span class="n">atts</span> <span class="o">=</span> <span class="n">attl_filt</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                    <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="n">attl</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+                        <span class="n">atts</span> <span class="o">=</span> <span class="n">attl</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                    <span class="n">atts</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">com_att</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">atts</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">do_add</span> <span class="o">=</span> <span class="kc">True</span>
+                    <span class="k">if</span> <span class="n">sfilt</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">resfilt</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="s1">'absent'</span><span class="p">):</span>
+                        <span class="n">status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">status_str</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">file_status</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)]</span>
+                        <span class="k">if</span> <span class="ow">not</span> <span class="n">resfilt</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">status</span><span class="p">):</span>
+                            <span class="n">do_add</span> <span class="o">=</span> <span class="kc">False</span>
+                    <span class="k">if</span> <span class="n">do_add</span><span class="p">:</span>
+                        <span class="k">yield</span> <span class="p">{</span><span class="s1">'attributes'</span><span class="p">:</span> <span class="n">atts</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="s1">'path'</span><span class="p">:</span> <span class="n">p</span><span class="p">}</span>
+                    <span class="k">break</span>
+        <span class="k">if</span> <span class="n">profile</span><span class="p">:</span>
+            <span class="n">t1</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">'    t3 (fom)  :'</span><span class="p">,</span> <span class="n">t1</span> <span class="o">-</span> <span class="n">t0</span><span class="p">)</span>
+            <span class="n">t0</span> <span class="o">=</span> <span class="n">t1</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="DataFilter">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.data_parser.DataFilter">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DataFilter</span><span class="p">(</span><span class="n">DataSelector</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">''' Data filter.</span>
+
+<span class="sd">    Contrarily to :class:`DataParser` this :class:`DataSelector` does not parse</span>
+<span class="sd">    a filesystem directory, nor a list of files as input, but works using an</span>
+<span class="sd">    upstream :class:`DataSelector` (using ``upstream_selector``) which feeds it</span>
+<span class="sd">    with dictionaries (as output by :class:`DataSelector`). It is thus not</span>
+<span class="sd">    based on :py:mod:`FOM descriptions &lt;soma.fom&gt;`.</span>
+
+<span class="sd">    It performs filtering based on the ``data_filters`` list or dict.</span>
+
+<span class="sd">    Filters values, given using ``data_filters`` are regular expressions,</span>
+<span class="sd">    that is if you are looking for exact</span>
+<span class="sd">    ``subject = "charles-axel"``, you should use:</span>
+<span class="sd">    ``{"subject": "^charles-axel$"}`` to avoid fortuitous matches.</span>
+<span class="sd">    '''</span>
+
+    <span class="n">selector_name</span> <span class="o">=</span> <span class="s1">'filter'</span>
+
+<div class="viewcode-block" id="DataFilter.find_items">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.data_parser.DataFilter.find_items">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">find_items</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">dfilt</span><span class="p">,</span> <span class="n">sfilt</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        '''</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">upstream_selector</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s1">'DataFilter needs to have an upstream selector as a data '</span>
+                <span class="s1">'source.'</span><span class="p">)</span>
+
+        <span class="n">profile</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">if</span> <span class="n">profile</span><span class="p">:</span>
+            <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+
+        <span class="n">refilt</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">dfilt</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+        <span class="n">resfilt</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">sfilt</span> <span class="k">if</span> <span class="n">sfilt</span> <span class="k">else</span> <span class="s1">'.*'</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">patt</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">upstream_selector</span><span class="o">.</span><span class="n">find_items</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">dfilt</span><span class="p">,</span> <span class="n">sfilt</span><span class="p">):</span>
+            <span class="n">keep</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="n">attd</span> <span class="o">=</span> <span class="n">patt</span><span class="p">[</span><span class="s1">'attributes'</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">refilt</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">found</span> <span class="o">=</span> <span class="kc">False</span>
+                <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">attd</span><span class="p">:</span>
+                    <span class="n">found</span> <span class="o">=</span> <span class="kc">True</span>
+                    <span class="n">va</span> <span class="o">=</span> <span class="n">attd</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">v</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">va</span><span class="p">):</span>
+                        <span class="n">keep</span> <span class="o">=</span> <span class="kc">False</span>
+                        <span class="k">break</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">keep</span><span class="p">:</span>
+                    <span class="k">break</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">found</span><span class="p">:</span>
+                    <span class="c1"># no key matches the resquested one: reject</span>
+                    <span class="c1"># (this behaviour is sometimes questionable if k is a</span>
+                    <span class="c1"># pattern)</span>
+                    <span class="n">keep</span> <span class="o">=</span> <span class="kc">False</span>
+                    <span class="k">break</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">keep</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">keep</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="n">do_add</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">if</span> <span class="n">sfilt</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">resfilt</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="s1">'absent'</span><span class="p">):</span>
+                <span class="n">status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">status_str</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">file_status</span><span class="p">(</span><span class="n">patt</span><span class="p">[</span><span class="s1">'path'</span><span class="p">],</span> <span class="n">dtype</span><span class="p">)]</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">resfilt</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">status</span><span class="p">):</span>
+                    <span class="n">do_add</span> <span class="o">=</span> <span class="kc">False</span>
+            <span class="k">if</span> <span class="n">do_add</span><span class="p">:</span>
+                <span class="k">yield</span> <span class="n">patt</span>
+
+        <span class="k">if</span> <span class="n">profile</span><span class="p">:</span>
+            <span class="n">t1</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">'    t3 (fom)  :'</span><span class="p">,</span> <span class="n">t1</span> <span class="o">-</span> <span class="n">t0</span><span class="p">)</span>
+            <span class="n">t0</span> <span class="o">=</span> <span class="n">t1</span></div>
+</div>
+
+</pre></div>
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../../genindex.html" title="General Index"
+             >index</a></li>
+        <li class="right" >
+          <a href="../../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="../../../index.html">CAPSUL</a> &#187;</li>
+          <li class="nav-item nav-item-1"><a href="../../index.html" >Module code</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">CAPSUL</a></li> 
+      </ul>
+    </div>
+    <div class="footer" role="contentinfo">
+    &#169; Copyright 2026, Populse team &lt;support@brainvisa.info&gt;.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.1.3.
+    </div>
+  </body>
+</html>

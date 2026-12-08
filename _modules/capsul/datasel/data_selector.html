@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+    <title>CAPSUL &#8212; CAPSUL - Chain algorithm in pipelines and execute in many contexts</title>
+  <!-- htmltitle is before nature.css - we use this hack to load bootstrap first -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="../../../_static/css/bootstrap.min.css" media="screen" />
+  <link rel="stylesheet" href="../../../_static/css/bootstrap-responsive.css"/>
+  <link rel="icon" href="../../../_static/capsul_logo.svg"/>
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=f0b81668" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+    
+    <script src="../../../_static/documentation_options.js?v=727d2f68"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+
+  <!-- sidebar -->
+  
+   
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="../../../_static/js/bootstrap.min.js" type="application/javascript"></script>
+
+  <script type="application/javascript">
+    $("div.buttonNext, div.buttonPrevious").hover(
+       function () {
+           $(this).css('background-color', '#FF9C34');
+       },
+       function () {
+           $(this).css('background-color', '#A7D6E2');
+       }
+    );
+    var bodywrapper = $('.bodywrapper');
+    var sidebarbutton = $('#sidebarbutton');
+    sidebarbutton.css({'height': '900px'});
+  </script>
+
+  <div class="header" style="display: inline; width: 80%; margin-left:10%;">
+    <a href="../../../index.html">
+    <img src="../../../_static/capsul_logo.svg" alt="Capsul logo" style="display: inline; height:4em;"/>
+    </a >
+    <div class="navbar" style="display: inline;">
+      <ul>
+        <li><a href="../../../index.html">Home</a></li>
+        <li><a href="../../../installation.html">Installation</a></li>
+        <li class="btn-li">
+          <div class="btn-group">
+            <a href="../../../documentation.html">Documentation</a>
+            <a class="btn dropdown-toggle" data-toggle="dropdown">
+              <span class="caret"></span>
+            </a>
+            <ul class="dropdown-menu">
+              <li class="link-title">CAPSUL</li>
+              <li><a href="../../../user_guide_tree/index.html">User guide</a></li>
+              <li><a href="../../../api/index.html">API</a></li>
+            </ul>
+          </div>
+        </li>
+        <li>
+          <!-- form action="search.html" method="get" style="display: inline-block;"></form>
+            <input type="text" class="search-header" name="q" placeholder="search documentation..." value=""></input>
+            <button type="submit" >search</button>
+          </form -->
+          <form class="search_box" method="get" action="http://www.google.com/search" style="display: inline-block;">
+            <input class="search-header" type="text" name="q" placeholder="search documentation..." />
+            <input class="submit" type="image" src="../../../_static/find_read.png" value="Search" />
+            <input type="hidden" name="sitesearch" value="brainvisa.info/capsul" />
+          </form>
+        </li>
+      </ul>
+    </div> <!-- end navbar -->
+  </div>
+
+
+  </head><body>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../../genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="../../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="../../../index.html">CAPSUL</a> &#187;</li>
+          <li class="nav-item nav-item-1"><a href="../../index.html" accesskey="U">Module code</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">CAPSUL</a></li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <h1>Source code for capsul.datasel.data_selector</h1><div class="highlight"><pre>
+<span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">capsul.engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">capsul_engine</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">traits.api</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">traits</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os.path</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">osp</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+
+
+<div class="viewcode-block" id="DataSelector">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.data_selector.DataSelector">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DataSelector</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">''' Data selector, base class.</span>
+<span class="sd">    The data selection mechanism allows to parse, store, query and filter data.</span>
+<span class="sd">    The base class is abstract and should not be instantiated.</span>
+
+<span class="sd">    Use :meth:`get_data_selector` instead to build the appropriate data</span>
+<span class="sd">    selector.</span>
+
+<span class="sd">    The use the :meth:`get_data` method to parse/query data.</span>
+
+<span class="sd">    Ex::</span>
+
+<span class="sd">        parser = get_data_selector(</span>
+<span class="sd">            '/home/albert/dataset',</span>
+<span class="sd">            database_sqlite='/home/albert/dataset/capsul-2.6.sqlite')</span>
+<span class="sd">        data = parser.get_data(</span>
+<span class="sd">            data_types=[</span>
+<span class="sd">                'morphologist.capsul.morphologist.t1mri',</span>
+<span class="sd">                'morphologist.capsul.morphologist.Report_report_json'],</span>
+<span class="sd">            data_filters={'.*': {'center': 'subjects'},</span>
+<span class="sd">                          'B': {'file_status': 'ok'}},</span>
+<span class="sd">            type_labels=['A', 'B'])</span>
+<span class="sd">    '''</span>
+
+<div class="viewcode-block" id="DataSelector.statuses">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.data_selector.DataSelector.statuses">[docs]</a>
+    <span class="k">class</span><span class="w"> </span><span class="nc">statuses</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">''' Status list as an enum '''</span>
+        <span class="n">UNDEFINED</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="n">OK</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">PRESENT</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="n">WARNING</span> <span class="o">=</span> <span class="mi">2</span>
+        <span class="n">SUSPICIOUS</span> <span class="o">=</span> <span class="mi">3</span>
+        <span class="n">BAD</span> <span class="o">=</span> <span class="mi">4</span>
+        <span class="n">ABSENT</span> <span class="o">=</span> <span class="mi">5</span>
+        <span class="c1"># VALID_* for manually validated (marked OK)</span>
+        <span class="n">VALID_OK</span> <span class="o">=</span> <span class="mi">8</span>
+        <span class="n">VALID_PRESENT</span> <span class="o">=</span> <span class="mi">9</span>
+        <span class="n">VALID_WARNING</span> <span class="o">=</span> <span class="mi">10</span>
+        <span class="n">VALID_SUSPICIOUS</span> <span class="o">=</span> <span class="mi">11</span>
+        <span class="n">VALID_BAD</span> <span class="o">=</span> <span class="mi">12</span>
+        <span class="n">VALID_ABSENT</span> <span class="o">=</span> <span class="mi">13</span>
+        <span class="c1"># INVALID_* for manually invalidated (marked bad)</span>
+        <span class="n">INVALID_OK</span> <span class="o">=</span> <span class="mi">16</span>
+        <span class="n">INVALID_PRESENT</span> <span class="o">=</span> <span class="mi">17</span>
+        <span class="n">INVALID_WARNING</span> <span class="o">=</span> <span class="mi">18</span>
+        <span class="n">INVALID_SUSPICIOUS</span> <span class="o">=</span> <span class="mi">19</span>
+        <span class="n">INVALID_BAD</span> <span class="o">=</span> <span class="mi">20</span>
+        <span class="n">INVALID_ABSENT</span> <span class="o">=</span> <span class="mi">21</span></div>
+
+
+    <span class="n">status_str</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">UNDEFINED</span><span class="p">:</span> <span class="s1">'undefined'</span><span class="p">,</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">OK</span><span class="p">:</span> <span class="s1">'ok'</span><span class="p">,</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">PRESENT</span><span class="p">:</span> <span class="s1">'present'</span><span class="p">,</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">WARNING</span><span class="p">:</span> <span class="s1">'warning'</span><span class="p">,</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">SUSPICIOUS</span><span class="p">:</span> <span class="s1">'suspicious'</span><span class="p">,</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">BAD</span><span class="p">:</span> <span class="s1">'bad'</span><span class="p">,</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">ABSENT</span><span class="p">:</span> <span class="s1">'absent'</span><span class="p">,</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">VALID_OK</span><span class="p">:</span> <span class="s1">'valid_ok'</span><span class="p">,</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">VALID_PRESENT</span><span class="p">:</span> <span class="s1">'valid_present'</span><span class="p">,</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">VALID_WARNING</span><span class="p">:</span> <span class="s1">'valid_warning'</span><span class="p">,</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">VALID_SUSPICIOUS</span><span class="p">:</span> <span class="s1">'valid_suspicious'</span><span class="p">,</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">VALID_BAD</span><span class="p">:</span> <span class="s1">'valid_bad'</span><span class="p">,</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">VALID_ABSENT</span><span class="p">:</span> <span class="s1">'valid_absent'</span><span class="p">,</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">INVALID_OK</span><span class="p">:</span> <span class="s1">'invalid_ok'</span><span class="p">,</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">INVALID_PRESENT</span><span class="p">:</span> <span class="s1">'invalid_present'</span><span class="p">,</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">INVALID_WARNING</span><span class="p">:</span> <span class="s1">'invalid_warning'</span><span class="p">,</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">INVALID_SUSPICIOUS</span><span class="p">:</span> <span class="s1">'invalid_suspicious'</span><span class="p">,</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">INVALID_BAD</span><span class="p">:</span> <span class="s1">'invalid_bad'</span><span class="p">,</span>
+        <span class="n">statuses</span><span class="o">.</span><span class="n">INVALID_ABSENT</span><span class="p">:</span> <span class="s1">'invalid_absent'</span><span class="p">,</span>
+    <span class="p">}</span>
+<span class="w">    </span><span class="sd">''' string identifiers for status enums '''</span>
+
+    <span class="n">classes_registry</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="w">    </span><span class="sd">''' registry of all DataSelector types, used in :func:`get_data_selector`</span>
+<span class="sd">    '''</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">database</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">fom</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">data_types</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                 <span class="n">data_filters</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">type_labels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">status_for_type</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                 <span class="n">upstream_selector</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                 <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data_parameters</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'database'</span><span class="p">,</span> <span class="s1">'data_types'</span><span class="p">,</span> <span class="s1">'fom'</span><span class="p">,</span>
+                                <span class="s1">'data_filters'</span><span class="p">,</span> <span class="s1">'type_labels'</span><span class="p">,</span>
+                                <span class="s1">'upstream_selector'</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">database</span> <span class="o">=</span> <span class="n">database</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fom</span> <span class="o">=</span> <span class="n">fom</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">engine</span> <span class="o">=</span> <span class="n">engine</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data_types</span> <span class="o">=</span> <span class="n">data_types</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data_filters</span> <span class="o">=</span> <span class="n">data_filters</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">type_labels</span> <span class="o">=</span> <span class="n">type_labels</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">status_for_type</span> <span class="o">=</span> <span class="p">({}</span> <span class="k">if</span> <span class="n">status_for_type</span> <span class="ow">is</span> <span class="kc">None</span>
+                                <span class="k">else</span> <span class="n">status_for_type</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">upstream_selector</span> <span class="o">=</span> <span class="n">upstream_selector</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">remaining_args</span> <span class="o">=</span> <span class="n">kwargs</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__init_subclass__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__init_subclass__</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="s1">'selector_name'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">DataSelector</span><span class="o">.</span><span class="n">classes_registry</span><span class="p">[</span><span class="bp">cls</span><span class="o">.</span><span class="n">selector_name</span><span class="p">]</span> <span class="o">=</span> <span class="bp">cls</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">data_parameters</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+                <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">[</span><span class="n">p</span><span class="p">])</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">upstream_selector</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">build_upstream_selector</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">upstream_selector</span><span class="o">.</span><span class="n">set_parameters</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">data_types</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">traits</span><span class="o">.</span><span class="n">Undefined</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'data_types is required'</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">database</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">traits</span><span class="o">.</span><span class="n">Undefined</span><span class="p">,</span> <span class="s1">''</span><span class="p">):</span>
+            <span class="n">engine</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_engine</span><span class="p">()</span>
+            <span class="k">with</span> <span class="n">engine</span><span class="o">.</span><span class="n">settings</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+                <span class="n">config</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="s2">"fom"</span><span class="p">,</span> <span class="s2">"global"</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">database</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">input_directory</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">fom</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">traits</span><span class="o">.</span><span class="n">Undefined</span><span class="p">,</span> <span class="s1">''</span><span class="p">):</span>
+            <span class="n">engine</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_engine</span><span class="p">()</span>
+            <span class="k">with</span> <span class="n">engine</span><span class="o">.</span><span class="n">settings</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+                <span class="n">config</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="s2">"fom"</span><span class="p">,</span> <span class="s2">"global"</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">fom</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">input_fom</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">type_labels</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">traits</span><span class="o">.</span><span class="n">Undefined</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">type_labels</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">data_types</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">upstream_selector</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">upstream_selector</span><span class="o">.</span><span class="n">check_parameters</span><span class="p">()</span>
+
+<div class="viewcode-block" id="DataSelector.get_data">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.data_selector.DataSelector.get_data">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">''' The main method of the DataSelector class. Performs parsing /</span>
+<span class="sd">        querying / filtering and returns data found.</span>
+
+<span class="sd">        The keyword arguments allow to specify selection parameters. The base</span>
+<span class="sd">        ones are listed here, but specialized selectors may support more</span>
+<span class="sd">        parameters. Some of them may be given upon construction (see</span>
+<span class="sd">        :func:`get_data_selector`), and might be overriden here.</span>
+
+<span class="sd">        database: str</span>
+<span class="sd">            database directory to query</span>
+<span class="sd">        fom: str</span>
+<span class="sd">            the :py:mod:`FOM &lt;soma.fom&gt;` model to apply (ex:</span>
+<span class="sd">            ``morphologist-bids-2.0``, ``morphologist-auto-1.0``,</span>
+<span class="sd">            ``raw-bids-1.0``...)</span>
+<span class="sd">        data_types: (mandatory), list of str</span>
+<span class="sd">            each element is a process + parameter name in capsul which</span>
+<span class="sd">            determines a data type to look for. Ex::</span>
+
+<span class="sd">                ['morphologist.capsul.morphologist.t1mri',</span>
+<span class="sd">                 'morphologist.capsul.morphologist.Report_report_json']</span>
+
+<span class="sd">        data_filters: list, dict, or str</span>
+<span class="sd">            if specified as str, will be evaluated as a python expression to</span>
+<span class="sd">            form a list or a dict.</span>
+<span class="sd">        type_labels: list</span>
+<span class="sd">            assigns a label to each data type, to provide shorter names in</span>
+<span class="sd">            data_filters.</span>
+
+<span class="sd">        '''</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_parameters</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">check_parameters</span><span class="p">()</span>
+        <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">t0</span> <span class="o">=</span> <span class="n">t0</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">find_data</span><span class="p">()</span>
+        <span class="n">t1</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'query/parse time:'</span><span class="p">,</span> <span class="n">datetime</span><span class="o">.</span><span class="n">timedelta</span><span class="p">(</span><span class="n">seconds</span><span class="o">=</span><span class="n">t1</span> <span class="o">-</span> <span class="n">t0</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="n">data</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_engine</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">engine</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">engine</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">engine</span> <span class="o">=</span> <span class="n">capsul_engine</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">engine</span><span class="o">.</span><span class="n">load_module</span><span class="p">(</span><span class="s2">"capsul.engine.module.fom"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">engine</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">find_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">profile</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">if</span> <span class="n">profile</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">'find_data'</span><span class="p">)</span>
+            <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+
+        <span class="n">data_filters</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">prepare_filters</span><span class="p">()</span>
+
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">dtype</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data_types</span><span class="p">):</span>
+            <span class="n">items</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">find_items</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">data_filters</span><span class="p">[</span><span class="n">i</span><span class="p">],</span>
+                                         <span class="bp">self</span><span class="o">.</span><span class="n">status_filters</span><span class="p">[</span><span class="n">i</span><span class="p">]))</span>
+            <span class="n">data</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">dtype</span><span class="p">,</span> <span class="n">items</span><span class="p">))</span>
+            <span class="c1"># print(dtype, ':', len(items), 'items')</span>
+            <span class="k">if</span> <span class="n">profile</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s1">'time:'</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">data</span>
+
+<div class="viewcode-block" id="DataSelector.find_items">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.data_selector.DataSelector.find_items">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">find_items</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dfilt</span><span class="p">,</span> <span class="n">sfilt</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">''' This method needs to be overloaded in concrete classes.</span>
+
+<span class="sd">        Its output is a generator, where each element is a dictionary, with 2</span>
+<span class="sd">        entries:</span>
+
+<span class="sd">        path: str</span>
+<span class="sd">            full file path</span>
+<span class="sd">        attributes: dict</span>
+<span class="sd">            the attributes dictionaty for the file. It generally corresponds to</span>
+<span class="sd">            the :py:mod:`FOM &lt;soma.fom&gt;` attributes. In some special</span>
+<span class="sd">            DataSelector subclasses like :class:`ExhaustiveDataSelector` or</span>
+<span class="sd">            :class:`FilesListSelector` which are meant to be only data sources,</span>
+<span class="sd">            the attributes dictionary may be missing.</span>
+<span class="sd">        '''</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+            <span class="s1">'DataSelector is an abstract class: you should use one of its '</span>
+            <span class="s1">'derived classes, or better, use get_data_selector().'</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">prepare_filters</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">data_filters</span> <span class="o">=</span> <span class="p">[{}</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data_types</span><span class="p">))]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">status_filters</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data_types</span><span class="p">))]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">need_status</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">data_filters</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data_filters</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+                <span class="n">df</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data_filters</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">df</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">data_filters</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+                <span class="n">data_filters</span> <span class="o">=</span> <span class="n">df</span>
+            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+                <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                    <span class="n">kr</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+                    <span class="n">cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">type_labels</span><span class="p">)</span>
+                            <span class="k">if</span> <span class="n">kr</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">c</span><span class="p">)]</span>
+                    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">cols</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                            <span class="sa">f</span><span class="s1">'data filer column "</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1">" is not found'</span><span class="p">)</span>
+                    <span class="n">sf</span> <span class="o">=</span> <span class="n">v</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'file_status'</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">sf</span><span class="p">:</span>
+                        <span class="n">v</span> <span class="o">=</span> <span class="p">{</span><span class="n">x</span><span class="p">:</span> <span class="n">y</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">v</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">x</span> <span class="o">!=</span> <span class="s1">'file_status'</span><span class="p">}</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">need_status</span> <span class="o">=</span> <span class="kc">True</span>
+                    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">cols</span><span class="p">:</span>
+                        <span class="n">data_filters</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+                        <span class="k">if</span> <span class="n">sf</span><span class="p">:</span>
+                            <span class="bp">self</span><span class="o">.</span><span class="n">status_filters</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">sf</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'data_filters is not recognized'</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">status_for_type</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">prepare_status_column</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="n">data_filters</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">prepare_status_column</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># in filesystem parsing mode: nothing to do</span>
+        <span class="k">pass</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">file_status</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="n">data_type</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">filename</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">statuses</span><span class="o">.</span><span class="n">ABSENT</span>
+        <span class="n">stat_func</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">status_for_type</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">data_type</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">stat_func</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">stat_func</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">statuses</span><span class="o">.</span><span class="n">PRESENT</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">build_upstream_selector</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">kwargs</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">upstream_selector</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'database'</span><span class="p">,</span> <span class="s1">'engine'</span><span class="p">,</span> <span class="s1">'data_types'</span><span class="p">,</span> <span class="s1">'fom'</span><span class="p">,</span> <span class="s1">'data_filters'</span><span class="p">,</span>
+                  <span class="s1">'type_labels'</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">p</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+                <span class="n">v</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">v</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">traits</span><span class="o">.</span><span class="n">Undefined</span><span class="p">,</span> <span class="s1">''</span><span class="p">):</span>
+                    <span class="n">kwargs</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="o">=</span> <span class="n">v</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">upstream_selector</span> <span class="o">=</span> <span class="n">get_data_selector</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="c1"># specific to Morphologist JSON QC report files</span>
+<div class="viewcode-block" id="DataSelector.get_qc_status">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.data_selector.DataSelector.get_qc_status">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_qc_status</span><span class="p">(</span><span class="n">proc</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">''' Get the QC status from a Morphologist JSON QC file.</span>
+
+<span class="sd">        To be used in ``status_for_type`` mapping parameter.</span>
+<span class="sd">        '''</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">osp</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">proc</span><span class="o">.</span><span class="n">statuses</span><span class="o">.</span><span class="n">BAD</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">report</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+        <span class="n">stat</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">'OK'</span><span class="p">:</span> <span class="n">proc</span><span class="o">.</span><span class="n">statuses</span><span class="o">.</span><span class="n">OK</span><span class="p">,</span>
+            <span class="s1">'Warning'</span><span class="p">:</span> <span class="n">proc</span><span class="o">.</span><span class="n">statuses</span><span class="o">.</span><span class="n">WARNING</span><span class="p">,</span>
+            <span class="s1">'Suspicious'</span><span class="p">:</span> <span class="n">proc</span><span class="o">.</span><span class="n">statuses</span><span class="o">.</span><span class="n">SUSPICIOUS</span><span class="p">,</span>
+            <span class="s1">'Bad'</span><span class="p">:</span> <span class="n">proc</span><span class="o">.</span><span class="n">statuses</span><span class="o">.</span><span class="n">BAD</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'status'</span><span class="p">,</span> <span class="s1">'Bad'</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">stat</span><span class="p">[</span><span class="n">status</span><span class="p">]</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ExhaustiveDataSelector">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.data_selector.ExhaustiveDataSelector">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ExhaustiveDataSelector</span><span class="p">(</span><span class="n">DataSelector</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">''' This DataSelector walks the entire database directory tree and returns</span>
+<span class="sd">    every file. Each element is a dict with one item: "path". No attributes.</span>
+
+<span class="sd">    You normally use it as as data source (``upstream_selector``) for a</span>
+<span class="sd">    :class:`~.data_parser.DataParser`</span>
+<span class="sd">    '''</span>
+
+    <span class="n">selector_name</span> <span class="o">=</span> <span class="s1">'exhaustive'</span>
+
+<div class="viewcode-block" id="ExhaustiveDataSelector.find_items">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.data_selector.ExhaustiveDataSelector.find_items">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">find_items</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">dfilt</span><span class="p">,</span> <span class="n">sfilt</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        '''</span>
+        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">database</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">p</span><span class="p">[</span><span class="mi">2</span><span class="p">]:</span>
+                <span class="k">yield</span> <span class="p">{</span><span class="s1">'path'</span><span class="p">:</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">f</span><span class="p">)}</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="FilesListSelector">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.data_selector.FilesListSelector">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">FilesListSelector</span><span class="p">(</span><span class="n">DataSelector</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">''' Iterates over a given files list. Each element is a dict with one item:</span>
+<span class="sd">    "path". No attributes.</span>
+
+<span class="sd">    You normally use it as as data source (``upstream_selector``) for a</span>
+<span class="sd">    :class:`~.data_parser.DataParser`</span>
+<span class="sd">    '''</span>
+
+    <span class="n">selector_name</span> <span class="o">=</span> <span class="s1">'files_list'</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">database</span><span class="p">,</span> <span class="n">files_list</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">database</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">files_list</span> <span class="o">=</span> <span class="n">files_list</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data_parameters</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s1">'files_list'</span><span class="p">)</span>
+
+<div class="viewcode-block" id="FilesListSelector.find_items">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.data_selector.FilesListSelector.find_items">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">find_items</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">dfilt</span><span class="p">,</span> <span class="n">sfilt</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        '''</span>
+        <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">files_list</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="p">{</span><span class="s1">'path'</span><span class="p">:</span> <span class="n">path</span><span class="p">}</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="DictListSelector">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.data_selector.DictListSelector">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DictListSelector</span><span class="p">(</span><span class="n">DataSelector</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">''' Iterates over a given list of files. Each element is a dict with the</span>
+<span class="sd">    same shape as the :class:`.data_parser.DataParser` output.</span>
+
+<span class="sd">    The ``dict_list`` may be a list of dicts, or a JSON filename.</span>
+
+<span class="sd">    You normally use it either directly, or as as data source</span>
+<span class="sd">    (``upstream_selector``) for a :class:`~.data_parser.DataFilter`</span>
+<span class="sd">    '''</span>
+
+    <span class="n">selector_name</span> <span class="o">=</span> <span class="s1">'dict_list'</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">database</span><span class="p">,</span> <span class="n">dict_list</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">database</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dict_list</span> <span class="o">=</span> <span class="n">dict_list</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data_parameters</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s1">'dict_list'</span><span class="p">)</span>
+
+<div class="viewcode-block" id="DictListSelector.find_items">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.data_selector.DictListSelector.find_items">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">find_items</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">dfilt</span><span class="p">,</span> <span class="n">sfilt</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        '''</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dict_list</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dict_list</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">dict_list</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+        <span class="n">dict_list</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dict_list</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dict_list</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="n">dict_list</span> <span class="o">=</span> <span class="n">dict_list</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="p">[])</span>
+        <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">dict_list</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="n">path</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="MetadataAssociator">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.data_selector.MetadataAssociator">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MetadataAssociator</span><span class="p">(</span><span class="n">DataSelector</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">''' Associate metadata to each element of a DataSelector.</span>
+
+<span class="sd">        An upstream_selector needs to be used, and a list (or any iterable) of</span>
+<span class="sd">        dicts (metadata) needs to be passed to it. It will add the metadata</span>
+<span class="sd">        attributes to each item, so the source selector and the number of</span>
+<span class="sd">        elements of the metadata list must match.</span>
+
+<span class="sd">        Contrarily to :class:`~.data_parser.DataFilter`, metadata attributes</span>
+<span class="sd">        here are not used for selection and filtering, but for assignment to</span>
+<span class="sd">        each item.</span>
+
+<span class="sd">        Ex::</span>
+
+<span class="sd">            sel = data_selector.get_data_selector(</span>
+<span class="sd">                data_dir, type='metadata', upstream_selector={'files_list': [</span>
+<span class="sd">                    '/home/charles-axel/data/mri1.nii.gz',</span>
+<span class="sd">                    '/home/charles-axel/data/mri2.nii.gz']},</span>
+<span class="sd">                metadata=[{'subject': 'guillaumot', 'acquisition': '1777'},</span>
+<span class="sd">                          {"subject": 'hericart', 'acquisition': '1809'}])</span>
+<span class="sd">            data = sel.get_data(</span>
+<span class="sd">                data_types=[</span>
+<span class="sd">                    'morphologist.capsul.morphologist.Morphologist.t1mri'],</span>
+<span class="sd">                fom='morphologist-auto-1.0')</span>
+<span class="sd">            data</span>
+<span class="sd">            &gt;&gt;&gt; [('morphologist.capsul.morphologist.Morphologist.t1mri',</span>
+<span class="sd">                 [{'path': '/home/charles-axel/data/mri1.nii.gz',</span>
+<span class="sd">                   'subject': 'guillaumot',</span>
+<span class="sd">                   'acquisition': '1777'},</span>
+<span class="sd">                  {'path': '/home/charles-axel/data/mri2.nii.gz',</span>
+<span class="sd">                   'subject': 'hericart',</span>
+<span class="sd">                   'acquisition': '1809'}])]</span>
+<span class="sd">    '''</span>
+
+    <span class="n">selector_name</span> <span class="o">=</span> <span class="s1">'metadata'</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="k">if</span> <span class="s1">'metadata'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s1">'MetadataAssociator must use a "metadata" parameter'</span><span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span> <span class="o">=</span> <span class="n">kwargs</span><span class="p">[</span><span class="s1">'metadata'</span><span class="p">]</span>
+
+<div class="viewcode-block" id="MetadataAssociator.find_items">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.data_selector.MetadataAssociator.find_items">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">find_items</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">dfilt</span><span class="p">,</span> <span class="n">sfilt</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        '''</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">upstream_selector</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s1">'DataFilter needs to have an upstream selector as a data '</span>
+                <span class="s1">'source.'</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">patt</span><span class="p">,</span> <span class="n">meta</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">upstream_selector</span><span class="o">.</span><span class="n">find_items</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">dfilt</span><span class="p">,</span> <span class="n">sfilt</span><span class="p">),</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="p">):</span>
+            <span class="n">item</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">patt</span><span class="p">)</span>
+            <span class="n">item</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s1">'attributes'</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">meta</span><span class="p">)</span>
+            <span class="k">yield</span> <span class="n">item</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="get_data_selector">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.data_selector.get_data_selector">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_data_selector</span><span class="p">(</span><span class="n">database</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">fom</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">data_types</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                      <span class="n">data_filters</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">database_sqlite</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                      <span class="n">type_labels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">status_for_type</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                      <span class="n">index_status</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">''' Factory function to build a data selector corresponding to the given</span>
+<span class="sd">    criterions. Mainly, if ``database_sqlite`` provides a SQLite filename, then</span>
+<span class="sd">    a SQLite data selector will be returned.</span>
+
+<span class="sd">    The ``type`` parameter allows to select the intended data selector. If</span>
+<span class="sd">    omitted, the type will be guessed from other parameters, if possible.</span>
+
+<span class="sd">    Currently supported types are:</span>
+
+<span class="sd">    sqlite:</span>
+<span class="sd">        :class:`~.sqlite_dataselector.SQLiteDataSelector`</span>
+<span class="sd">    files_list:</span>
+<span class="sd">        :class:`FilesListSelector`</span>
+<span class="sd">    dict_list:</span>
+<span class="sd">        :class:`DictListSelector`</span>
+<span class="sd">    exhaustive:</span>
+<span class="sd">        :class:`ExhaustiveDataSelector`</span>
+<span class="sd">    parser:</span>
+<span class="sd">        :class:`~.data_parser.DataParser`</span>
+<span class="sd">    filter:</span>
+<span class="sd">        :class:`~.data_parser.DataFilter`</span>
+<span class="sd">    metadata:</span>
+<span class="sd">        :class:`MetadataAssociator`</span>
+
+<span class="sd">    The ``upstream_selector`` parameter can be used to build a chain of</span>
+<span class="sd">    selectors: the value of this parameter is a dictionary defining the</span>
+<span class="sd">    upstream selector in the chain, and it may also conain an</span>
+<span class="sd">    upstream_selector, and so on.</span>
+
+<span class="sd">    The status_for_type is a dictionary of {type: function}. Such functions</span>
+<span class="sd">    will be called to evaluate the status of a file of the given type. For</span>
+<span class="sd">    instance, you may use the :meth:`DataSelector.get_qc_status` function to</span>
+<span class="sd">    read Morphologist QC status files and get a status code from them.</span>
+
+<span class="sd">    Ex::</span>
+
+<span class="sd">        sel = data_selector.get_data_selector(</span>
+<span class="sd">            '/home/charles-axel/raw_data',</span>
+<span class="sd">            fom='raw-bids-1.0',</span>
+<span class="sd">            upstream_selector={'type': 'exhaustive'})</span>
+<span class="sd">        data = sel.get_data(</span>
+<span class="sd">            data_types=['morphologist.capsul.import_t1_mri.ImportT1Mri.input'],</span>
+<span class="sd">            data_filters={'.*': {'subject': '^hericart$'}})</span>
+<span class="sd">    '''</span>
+    <span class="k">if</span> <span class="nb">type</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">database_sqlite</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">traits</span><span class="o">.</span><span class="n">Undefined</span><span class="p">,</span> <span class="s1">''</span><span class="p">):</span>
+            <span class="nb">type</span> <span class="o">=</span> <span class="s1">'sqlite'</span>
+        <span class="k">elif</span> <span class="s1">'files_list'</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+            <span class="nb">type</span> <span class="o">=</span> <span class="s1">'files_list'</span>
+        <span class="k">elif</span> <span class="s1">'dict_list'</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+            <span class="nb">type</span> <span class="o">=</span> <span class="s1">'dict_list'</span>
+        <span class="k">elif</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'exhaustive'</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+            <span class="nb">type</span> <span class="o">=</span> <span class="s1">'exhaustive'</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="nb">type</span> <span class="o">=</span> <span class="s1">'parser'</span>
+
+    <span class="k">if</span> <span class="nb">type</span> <span class="o">==</span> <span class="s1">'sqlite'</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.sqlite_dataselector</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLiteDataSelector</span>
+        <span class="k">return</span> <span class="n">SQLiteDataSelector</span><span class="p">(</span>
+            <span class="n">database</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="n">engine</span><span class="p">,</span> <span class="n">fom</span><span class="o">=</span><span class="n">fom</span><span class="p">,</span> <span class="n">data_types</span><span class="o">=</span><span class="n">data_types</span><span class="p">,</span>
+            <span class="n">data_filters</span><span class="o">=</span><span class="n">data_filters</span><span class="p">,</span> <span class="n">database_sqlite</span><span class="o">=</span><span class="n">database_sqlite</span><span class="p">,</span>
+            <span class="n">type_labels</span><span class="o">=</span><span class="n">type_labels</span><span class="p">,</span> <span class="n">status_for_type</span><span class="o">=</span><span class="n">status_for_type</span><span class="p">,</span>
+            <span class="n">index_status</span><span class="o">=</span><span class="n">index_status</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="k">elif</span> <span class="nb">type</span> <span class="o">==</span> <span class="s1">'files_list'</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">FilesListSelector</span><span class="p">(</span>
+            <span class="n">database</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="n">engine</span><span class="p">,</span> <span class="n">data_types</span><span class="o">=</span><span class="n">data_types</span><span class="p">,</span>
+            <span class="n">type_labels</span><span class="o">=</span><span class="n">type_labels</span><span class="p">,</span> <span class="n">status_for_type</span><span class="o">=</span><span class="n">status_for_type</span><span class="p">,</span>
+            <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="k">elif</span> <span class="nb">type</span> <span class="o">==</span> <span class="s1">'dict_list'</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">DictListSelector</span><span class="p">(</span>
+            <span class="n">database</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="n">engine</span><span class="p">,</span> <span class="n">data_types</span><span class="o">=</span><span class="n">data_types</span><span class="p">,</span>
+            <span class="n">type_labels</span><span class="o">=</span><span class="n">type_labels</span><span class="p">,</span> <span class="n">status_for_type</span><span class="o">=</span><span class="n">status_for_type</span><span class="p">,</span>
+            <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="k">elif</span> <span class="nb">type</span> <span class="o">==</span> <span class="s1">'exhaustive'</span><span class="p">:</span>
+        <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="o">!=</span> <span class="s1">'exhaustive'</span><span class="p">}</span>
+        <span class="k">return</span> <span class="n">ExhaustiveDataSelector</span><span class="p">(</span>
+            <span class="n">database</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="n">engine</span><span class="p">,</span> <span class="n">data_types</span><span class="o">=</span><span class="n">data_types</span><span class="p">,</span>
+            <span class="n">type_labels</span><span class="o">=</span><span class="n">type_labels</span><span class="p">,</span> <span class="n">status_for_type</span><span class="o">=</span><span class="n">status_for_type</span><span class="p">,</span>
+            <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="k">elif</span> <span class="nb">type</span> <span class="o">==</span> <span class="s1">'filter'</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.data_parser</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataFilter</span>
+        <span class="k">return</span> <span class="n">DataFilter</span><span class="p">(</span><span class="n">database</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="n">engine</span><span class="p">,</span> <span class="n">fom</span><span class="o">=</span><span class="n">fom</span><span class="p">,</span>
+                          <span class="n">data_types</span><span class="o">=</span><span class="n">data_types</span><span class="p">,</span>
+                          <span class="n">data_filters</span><span class="o">=</span><span class="n">data_filters</span><span class="p">,</span> <span class="n">type_labels</span><span class="o">=</span><span class="n">type_labels</span><span class="p">,</span>
+                          <span class="n">status_for_type</span><span class="o">=</span><span class="n">status_for_type</span><span class="p">,</span>
+                          <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="nb">type</span> <span class="o">==</span> <span class="s1">'metadata'</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">MetadataAssociator</span><span class="p">(</span>
+            <span class="n">database</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="n">engine</span><span class="p">,</span> <span class="n">fom</span><span class="o">=</span><span class="n">fom</span><span class="p">,</span> <span class="n">data_types</span><span class="o">=</span><span class="n">data_types</span><span class="p">,</span>
+            <span class="n">data_filters</span><span class="o">=</span><span class="n">data_filters</span><span class="p">,</span> <span class="n">type_labels</span><span class="o">=</span><span class="n">type_labels</span><span class="p">,</span>
+            <span class="n">status_for_type</span><span class="o">=</span><span class="n">status_for_type</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.data_parser</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataParser</span>
+
+    <span class="bp">cls</span> <span class="o">=</span> <span class="n">DataSelector</span><span class="o">.</span><span class="n">classes_registry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="nb">type</span><span class="p">)</span>
+    <span class="k">if</span> <span class="bp">cls</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">cls</span> <span class="o">=</span> <span class="n">DataParser</span>
+    <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">database</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="n">engine</span><span class="p">,</span> <span class="n">fom</span><span class="o">=</span><span class="n">fom</span><span class="p">,</span> <span class="n">data_types</span><span class="o">=</span><span class="n">data_types</span><span class="p">,</span>
+               <span class="n">data_filters</span><span class="o">=</span><span class="n">data_filters</span><span class="p">,</span> <span class="n">type_labels</span><span class="o">=</span><span class="n">type_labels</span><span class="p">,</span>
+               <span class="n">status_for_type</span><span class="o">=</span><span class="n">status_for_type</span><span class="p">,</span>
+               <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+
+</pre></div>
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../../genindex.html" title="General Index"
+             >index</a></li>
+        <li class="right" >
+          <a href="../../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="../../../index.html">CAPSUL</a> &#187;</li>
+          <li class="nav-item nav-item-1"><a href="../../index.html" >Module code</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">CAPSUL</a></li> 
+      </ul>
+    </div>
+    <div class="footer" role="contentinfo">
+    &#169; Copyright 2026, Populse team &lt;support@brainvisa.info&gt;.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.1.3.
+    </div>
+  </body>
+</html>

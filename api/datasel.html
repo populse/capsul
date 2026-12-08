@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  
+    <title>CAPSUL &#8212; CAPSUL - Chain algorithm in pipelines and execute in many contexts</title>
+  <!-- htmltitle is before nature.css - we use this hack to load bootstrap first -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="../_static/css/bootstrap.min.css" media="screen" />
+  <link rel="stylesheet" href="../_static/css/bootstrap-responsive.css"/>
+  <link rel="icon" href="../_static/capsul_logo.svg"/>
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=f0b81668" />
+    <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+    
+    <script src="../_static/documentation_options.js?v=727d2f68"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+
+  <!-- sidebar -->
+  
+   
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="../_static/js/bootstrap.min.js" type="application/javascript"></script>
+
+  <script type="application/javascript">
+    $("div.buttonNext, div.buttonPrevious").hover(
+       function () {
+           $(this).css('background-color', '#FF9C34');
+       },
+       function () {
+           $(this).css('background-color', '#A7D6E2');
+       }
+    );
+    var bodywrapper = $('.bodywrapper');
+    var sidebarbutton = $('#sidebarbutton');
+    sidebarbutton.css({'height': '900px'});
+  </script>
+
+  <div class="header" style="display: inline; width: 80%; margin-left:10%;">
+    <a href="../index.html">
+    <img src="../_static/capsul_logo.svg" alt="Capsul logo" style="display: inline; height:4em;"/>
+    </a >
+    <div class="navbar" style="display: inline;">
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../installation.html">Installation</a></li>
+        <li class="btn-li">
+          <div class="btn-group">
+            <a href="../documentation.html">Documentation</a>
+            <a class="btn dropdown-toggle" data-toggle="dropdown">
+              <span class="caret"></span>
+            </a>
+            <ul class="dropdown-menu">
+              <li class="link-title">CAPSUL</li>
+              <li><a href="../user_guide_tree/index.html">User guide</a></li>
+              <li><a href="index.html">API</a></li>
+            </ul>
+          </div>
+        </li>
+        <li>
+          <!-- form action="search.html" method="get" style="display: inline-block;"></form>
+            <input type="text" class="search-header" name="q" placeholder="search documentation..." value=""></input>
+            <button type="submit" >search</button>
+          </form -->
+          <form class="search_box" method="get" action="http://www.google.com/search" style="display: inline-block;">
+            <input class="search-header" type="text" name="q" placeholder="search documentation..." />
+            <input class="submit" type="image" src="../_static/find_read.png" value="Search" />
+            <input type="hidden" name="sitesearch" value="brainvisa.info/capsul" />
+          </form>
+        </li>
+      </ul>
+    </div> <!-- end navbar -->
+  </div>
+
+
+  </head><body>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="../index.html">CAPSUL</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">CAPSUL</a></li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <section id="capsul-datasel-module">
+<h1>capsul.datasel module<a class="headerlink" href="#capsul-datasel-module" title="Link to this heading">¶</a></h1>
+<dl class="simple" id="module-capsul.datasel">
+<dt>Data selection, parsing, filtering from</dt><dd><p><a class="reference external" href="https://populse.github.io/soma-base/api.html#module-soma.fom" title="(in Soma-base v5.1)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">FOM</span> <span class="pre">definitions</span></code></a>.</p>
+</dd>
+</dl>
+<p>Ex: find all raw T1 MRIs in a Bids sourcedata or rawdata directory:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">capsul.datasel.data_selector</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_data_selector</span>
+
+<span class="n">data_dir</span> <span class="o">=</span> <span class="s1">'/home/hericart/raw_data'</span>
+<span class="n">sel</span> <span class="o">=</span> <span class="n">get_data_selector</span><span class="p">(</span><span class="n">data_dir</span><span class="p">,</span> <span class="n">fom</span><span class="o">=</span><span class="s1">'raw-bids-1.0'</span><span class="p">,</span>
+                        <span class="n">upstream_selector</span><span class="o">=</span><span class="p">{</span><span class="s1">'type'</span><span class="p">:</span> <span class="s1">'exhaustive'</span><span class="p">})</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">sel</span><span class="o">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">data_types</span><span class="o">=</span><span class="p">[</span><span class="s1">'morphologist.capsul.import_t1_mri.ImportT1Mri.input'</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>Here sel is a chain of 2 selectors: a <a class="reference internal" href="#capsul.datasel.data_parser.DataParser" title="capsul.datasel.data_parser.DataParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataParser</span></code></a> which takes inputs from a <a class="reference internal" href="#capsul.datasel.data_selector.ExhaustiveDataSelector" title="capsul.datasel.data_selector.ExhaustiveDataSelector"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExhaustiveDataSelector</span></code></a>. It is needed to parse every file in the data directory, otherwise only files matching the first possible pattern for the <code class="docutils literal notranslate"><span class="pre">ImportT1Mri.input</span></code> parameter will be considered.</p>
+<p>We could also filter data, using the same selector:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">data</span> <span class="o">=</span> <span class="n">sel</span><span class="o">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">data_types</span><span class="o">=</span><span class="p">[</span><span class="s1">'morphologist.capsul.import_t1_mri.ImportT1Mri.input'</span><span class="p">],</span>
+    <span class="n">data_filters</span><span class="o">=</span><span class="p">{</span><span class="s1">'.*'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'session'</span><span class="p">:</span> <span class="s1">'2'</span><span class="p">}})</span>
+</pre></div>
+</div>
+<p>The returned <code class="docutils literal notranslate"><span class="pre">data</span></code> is a list. Each element of this list is a tuple
+<code class="docutils literal notranslate"><span class="pre">(data_type,</span> <span class="pre">items)</span></code>, where <code class="docutils literal notranslate"><span class="pre">data_type</span></code> is one of the required <code class="docutils literal notranslate"><span class="pre">data_types</span></code> in the query, and items is a list of dicts. Each dict has a <code class="docutils literal notranslate"><span class="pre">path</span></code> key, and normally (there are exceptions) an <code class="docutils literal notranslate"><span class="pre">attributes</span></code> dict containing <a class="reference external" href="https://populse.github.io/soma-base/api.html#module-soma.fom" title="(in Soma-base v5.1)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">FOM</span> <span class="pre">attributes</span></code></a>.</p>
+<p>Ex: query some Morphologist outputs in a database:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">data_dir</span> <span class="o">=</span> <span class="s1">'/home/charles-axel/morphologist_data'</span>
+<span class="n">sel</span> <span class="o">=</span> <span class="n">get_data_selector</span><span class="p">(</span><span class="n">data_dir</span><span class="p">,</span> <span class="n">fom</span><span class="o">=</span><span class="s1">'morphologist-auto-1.0'</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">sel</span><span class="o">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">data_types</span><span class="o">=</span><span class="p">[</span>
+        <span class="s1">'morphologist.capsul.morphologist.Morphologist.split_brain'</span><span class="p">,</span>
+        <span class="s1">'morphologist.capsul.morphologist.Morphologist.left_labelled_graph'</span><span class="p">,</span>
+        <span class="s1">'morphologist.capsul.morphologist.Morphologist.right_labelled_graph'</span>
+    <span class="p">],</span>
+    <span class="n">type_labels</span><span class="o">=</span><span class="p">[</span><span class="s1">'split'</span><span class="p">,</span> <span class="s1">'left graph'</span><span class="p">,</span> <span class="s1">'right graph'</span><span class="p">],</span>
+    <span class="n">data_filters</span><span class="o">=</span><span class="p">{</span><span class="s1">'.*_graph'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'sulci_recognition_session'</span><span class="p">:</span> <span class="s1">'deep_cnn'</span><span class="p">}}</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>If the database is large, we can build and use a SQLite database for it:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">data_dir</span> <span class="o">=</span> <span class="s1">'/home/charles-axel/morphologist_data'</span>
+<span class="n">sel</span> <span class="o">=</span> <span class="n">get_data_selector</span><span class="p">(</span><span class="n">data_dir</span><span class="p">,</span> <span class="n">fom</span><span class="o">=</span><span class="s1">'morphologist-auto-1.0'</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">'sqlite'</span><span class="p">)</span>
+<span class="n">sel</span><span class="o">.</span><span class="n">build_sqlite_index</span><span class="p">(</span>
+    <span class="n">data_type</span><span class="o">=</span><span class="s1">'morphologist.capsul.morphologist.Morphologist.split_brain'</span><span class="p">)</span>
+<span class="c1"># here split_brain does not matter actually, only the process is used.</span>
+
+<span class="c1"># then query:</span>
+<span class="n">sel</span> <span class="o">=</span> <span class="n">get_data_selector</span><span class="p">(</span><span class="n">data_dir</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">'sqlite'</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">sel</span><span class="o">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">data_types</span><span class="o">=</span><span class="p">[</span>
+        <span class="s1">'morphologist.capsul.morphologist.Morphologist.split_brain'</span><span class="p">,</span>
+        <span class="s1">'morphologist.capsul.morphologist.Morphologist.left_labelled_graph'</span><span class="p">,</span>
+        <span class="s1">'morphologist.capsul.morphologist.Morphologist.right_labelled_graph'</span>
+    <span class="p">],</span>
+    <span class="n">type_labels</span><span class="o">=</span><span class="p">[</span><span class="s1">'split'</span><span class="p">,</span> <span class="s1">'left graph'</span><span class="p">,</span> <span class="s1">'right graph'</span><span class="p">],</span>
+    <span class="n">data_filters</span><span class="o">=</span><span class="p">{</span><span class="s1">'.*_graph'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'sulci_recognition_session'</span><span class="p">:</span> <span class="s1">'deep_cnn'</span><span class="p">}}</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>We can also save the data dict and reuse it in a filter selector:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="c1"># save using a dict structure</span>
+<span class="n">json_filename</span> <span class="o">=</span> <span class="s1">'/tmp/select.json'</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">json_filename</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="n">f</span><span class="p">)</span>
+
+<span class="c1"># then use a filter which reads from the JSON file</span>
+<span class="c1"># (we could directly use the dict instead of the JSON file, also):</span>
+<span class="n">sel</span> <span class="o">=</span> <span class="n">get_data_selector</span><span class="p">(</span>
+        <span class="n">data_dir</span><span class="p">,</span>
+        <span class="nb">type</span><span class="o">=</span><span class="s1">'filter'</span><span class="p">,</span>
+        <span class="n">upstream_selector</span><span class="o">=</span><span class="p">{</span><span class="s1">'dict_list'</span><span class="p">:</span> <span class="n">json_filename</span><span class="p">})</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">sel</span><span class="o">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">data_types</span><span class="o">=</span><span class="p">[</span><span class="s1">'morphologist.capsul.morphologist.Morphologist.left_labelled_graph'</span><span class="p">],</span>
+    <span class="n">data_filters</span><span class="o">=</span><span class="p">{</span><span class="s1">'.*'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'sulci_recognition_session'</span><span class="p">:</span> <span class="s1">'deepcnn'</span><span class="p">}})</span>
+</pre></div>
+</div>
+<section id="module-capsul.datasel.data_selector">
+<span id="capsul-datasel-data-selector-submodule"></span><h2>capsul.datasel.data_selector submodule<a class="headerlink" href="#module-capsul.datasel.data_selector" title="Link to this heading">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="capsul.datasel.data_selector.DataSelector">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">capsul.datasel.data_selector.</span></span><span class="sig-name descname"><span class="pre">DataSelector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">engine</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_types</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_filters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type_labels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">status_for_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">upstream_selector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/data_selector.html#DataSelector"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.data_selector.DataSelector" title="Link to this definition">¶</a></dt>
+<dd><p>Data selector, base class.
+The data selection mechanism allows to parse, store, query and filter data.
+The base class is abstract and should not be instantiated.</p>
+<p>Use <a class="reference internal" href="#capsul.datasel.data_selector.get_data_selector" title="capsul.datasel.data_selector.get_data_selector"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_data_selector()</span></code></a> instead to build the appropriate data
+selector.</p>
+<p>The use the <a class="reference internal" href="#capsul.datasel.data_selector.DataSelector.get_data" title="capsul.datasel.data_selector.DataSelector.get_data"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_data()</span></code></a> method to parse/query data.</p>
+<p>Ex:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">parser</span> <span class="o">=</span> <span class="n">get_data_selector</span><span class="p">(</span>
+    <span class="s1">'/home/albert/dataset'</span><span class="p">,</span>
+    <span class="n">database_sqlite</span><span class="o">=</span><span class="s1">'/home/albert/dataset/capsul-2.6.sqlite'</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">data_types</span><span class="o">=</span><span class="p">[</span>
+        <span class="s1">'morphologist.capsul.morphologist.t1mri'</span><span class="p">,</span>
+        <span class="s1">'morphologist.capsul.morphologist.Report_report_json'</span><span class="p">],</span>
+    <span class="n">data_filters</span><span class="o">=</span><span class="p">{</span><span class="s1">'.*'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'center'</span><span class="p">:</span> <span class="s1">'subjects'</span><span class="p">},</span>
+                  <span class="s1">'B'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'file_status'</span><span class="p">:</span> <span class="s1">'ok'</span><span class="p">}},</span>
+    <span class="n">type_labels</span><span class="o">=</span><span class="p">[</span><span class="s1">'A'</span><span class="p">,</span> <span class="s1">'B'</span><span class="p">])</span>
+</pre></div>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="capsul.datasel.data_selector.DataSelector.classes_registry">
+<span class="sig-name descname"><span class="pre">classes_registry</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'dict_list':</span> <span class="pre">&lt;class</span> <span class="pre">'capsul.datasel.data_selector.DictListSelector'&gt;,</span> <span class="pre">'exhaustive':</span> <span class="pre">&lt;class</span> <span class="pre">'capsul.datasel.data_selector.ExhaustiveDataSelector'&gt;,</span> <span class="pre">'files_list':</span> <span class="pre">&lt;class</span> <span class="pre">'capsul.datasel.data_selector.FilesListSelector'&gt;,</span> <span class="pre">'filter':</span> <span class="pre">&lt;class</span> <span class="pre">'capsul.datasel.data_parser.DataFilter'&gt;,</span> <span class="pre">'metadata':</span> <span class="pre">&lt;class</span> <span class="pre">'capsul.datasel.data_selector.MetadataAssociator'&gt;,</span> <span class="pre">'parser':</span> <span class="pre">&lt;class</span> <span class="pre">'capsul.datasel.data_parser.DataParser'&gt;,</span> <span class="pre">'sqlite':</span> <span class="pre">&lt;class</span> <span class="pre">'capsul.datasel.sqlite_dataselector.SQLiteDataSelector'&gt;}</span></em><a class="headerlink" href="#capsul.datasel.data_selector.DataSelector.classes_registry" title="Link to this definition">¶</a></dt>
+<dd><p>registry of all DataSelector types, used in <a class="reference internal" href="#capsul.datasel.data_selector.get_data_selector" title="capsul.datasel.data_selector.get_data_selector"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_data_selector()</span></code></a></p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="capsul.datasel.data_selector.DataSelector.find_items">
+<span class="sig-name descname"><span class="pre">find_items</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dfilt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sfilt</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/data_selector.html#DataSelector.find_items"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.data_selector.DataSelector.find_items" title="Link to this definition">¶</a></dt>
+<dd><p>This method needs to be overloaded in concrete classes.</p>
+<p>Its output is a generator, where each element is a dictionary, with 2
+entries:</p>
+<dl class="simple">
+<dt>path: str</dt><dd><p>full file path</p>
+</dd>
+<dt>attributes: dict</dt><dd><p>the attributes dictionaty for the file. It generally corresponds to
+the <a class="reference external" href="https://populse.github.io/soma-base/api.html#module-soma.fom" title="(in Soma-base v5.1)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">FOM</span></code></a> attributes. In some special
+DataSelector subclasses like <a class="reference internal" href="#capsul.datasel.data_selector.ExhaustiveDataSelector" title="capsul.datasel.data_selector.ExhaustiveDataSelector"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExhaustiveDataSelector</span></code></a> or
+<a class="reference internal" href="#capsul.datasel.data_selector.FilesListSelector" title="capsul.datasel.data_selector.FilesListSelector"><code class="xref py py-class docutils literal notranslate"><span class="pre">FilesListSelector</span></code></a> which are meant to be only data sources,
+the attributes dictionary may be missing.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="capsul.datasel.data_selector.DataSelector.get_data">
+<span class="sig-name descname"><span class="pre">get_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/data_selector.html#DataSelector.get_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.data_selector.DataSelector.get_data" title="Link to this definition">¶</a></dt>
+<dd><p>The main method of the DataSelector class. Performs parsing /
+querying / filtering and returns data found.</p>
+<p>The keyword arguments allow to specify selection parameters. The base
+ones are listed here, but specialized selectors may support more
+parameters. Some of them may be given upon construction (see
+<a class="reference internal" href="#capsul.datasel.data_selector.get_data_selector" title="capsul.datasel.data_selector.get_data_selector"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_data_selector()</span></code></a>), and might be overriden here.</p>
+<dl>
+<dt>database: str</dt><dd><p>database directory to query</p>
+</dd>
+<dt>fom: str</dt><dd><p>the <a class="reference external" href="https://populse.github.io/soma-base/api.html#module-soma.fom" title="(in Soma-base v5.1)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">FOM</span></code></a> model to apply (ex:
+<code class="docutils literal notranslate"><span class="pre">morphologist-bids-2.0</span></code>, <code class="docutils literal notranslate"><span class="pre">morphologist-auto-1.0</span></code>,
+<code class="docutils literal notranslate"><span class="pre">raw-bids-1.0</span></code>…)</p>
+</dd>
+<dt>data_types: (mandatory), list of str</dt><dd><p>each element is a process + parameter name in capsul which
+determines a data type to look for. Ex:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="s1">'morphologist.capsul.morphologist.t1mri'</span><span class="p">,</span>
+ <span class="s1">'morphologist.capsul.morphologist.Report_report_json'</span><span class="p">]</span>
+</pre></div>
+</div>
+</dd>
+<dt>data_filters: list, dict, or str</dt><dd><p>if specified as str, will be evaluated as a python expression to
+form a list or a dict.</p>
+</dd>
+<dt>type_labels: list</dt><dd><p>assigns a label to each data type, to provide shorter names in
+data_filters.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="capsul.datasel.data_selector.DataSelector.get_qc_status">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_qc_status</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">proc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/data_selector.html#DataSelector.get_qc_status"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.data_selector.DataSelector.get_qc_status" title="Link to this definition">¶</a></dt>
+<dd><p>Get the QC status from a Morphologist JSON QC file.</p>
+<p>To be used in <code class="docutils literal notranslate"><span class="pre">status_for_type</span></code> mapping parameter.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="capsul.datasel.data_selector.DataSelector.status_str">
+<span class="sig-name descname"><span class="pre">status_str</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{-1:</span> <span class="pre">'undefined',</span> <span class="pre">0:</span> <span class="pre">'ok',</span> <span class="pre">1:</span> <span class="pre">'present',</span> <span class="pre">2:</span> <span class="pre">'warning',</span> <span class="pre">3:</span> <span class="pre">'suspicious',</span> <span class="pre">4:</span> <span class="pre">'bad',</span> <span class="pre">5:</span> <span class="pre">'absent',</span> <span class="pre">8:</span> <span class="pre">'valid_ok',</span> <span class="pre">9:</span> <span class="pre">'valid_present',</span> <span class="pre">10:</span> <span class="pre">'valid_warning',</span> <span class="pre">11:</span> <span class="pre">'valid_suspicious',</span> <span class="pre">12:</span> <span class="pre">'valid_bad',</span> <span class="pre">13:</span> <span class="pre">'valid_absent',</span> <span class="pre">16:</span> <span class="pre">'invalid_ok',</span> <span class="pre">17:</span> <span class="pre">'invalid_present',</span> <span class="pre">18:</span> <span class="pre">'invalid_warning',</span> <span class="pre">19:</span> <span class="pre">'invalid_suspicious',</span> <span class="pre">20:</span> <span class="pre">'invalid_bad',</span> <span class="pre">21:</span> <span class="pre">'invalid_absent'}</span></em><a class="headerlink" href="#capsul.datasel.data_selector.DataSelector.status_str" title="Link to this definition">¶</a></dt>
+<dd><p>string identifiers for status enums</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="capsul.datasel.data_selector.DataSelector.statuses">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">statuses</span></span><a class="reference internal" href="../_modules/capsul/datasel/data_selector.html#DataSelector.statuses"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.data_selector.DataSelector.statuses" title="Link to this definition">¶</a></dt>
+<dd><p>Status list as an enum</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="capsul.datasel.data_selector.DictListSelector">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">capsul.datasel.data_selector.</span></span><span class="sig-name descname"><span class="pre">DictListSelector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dict_list</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/data_selector.html#DictListSelector"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.data_selector.DictListSelector" title="Link to this definition">¶</a></dt>
+<dd><p>Iterates over a given list of files. Each element is a dict with the
+same shape as the <a class="reference internal" href="#capsul.datasel.data_parser.DataParser" title="capsul.datasel.data_parser.DataParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">data_parser.DataParser</span></code></a> output.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">dict_list</span></code> may be a list of dicts, or a JSON filename.</p>
+<p>You normally use it either directly, or as as data source
+(<code class="docutils literal notranslate"><span class="pre">upstream_selector</span></code>) for a <a class="reference internal" href="#capsul.datasel.data_parser.DataFilter" title="capsul.datasel.data_parser.DataFilter"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFilter</span></code></a></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="capsul.datasel.data_selector.DictListSelector.find_items">
+<span class="sig-name descname"><span class="pre">find_items</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dtype</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dfilt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sfilt</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/data_selector.html#DictListSelector.find_items"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.data_selector.DictListSelector.find_items" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="capsul.datasel.data_selector.ExhaustiveDataSelector">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">capsul.datasel.data_selector.</span></span><span class="sig-name descname"><span class="pre">ExhaustiveDataSelector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">engine</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_types</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_filters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type_labels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">status_for_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">upstream_selector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/data_selector.html#ExhaustiveDataSelector"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.data_selector.ExhaustiveDataSelector" title="Link to this definition">¶</a></dt>
+<dd><p>This DataSelector walks the entire database directory tree and returns
+every file. Each element is a dict with one item: “path”. No attributes.</p>
+<p>You normally use it as as data source (<code class="docutils literal notranslate"><span class="pre">upstream_selector</span></code>) for a
+<a class="reference internal" href="#capsul.datasel.data_parser.DataParser" title="capsul.datasel.data_parser.DataParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataParser</span></code></a></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="capsul.datasel.data_selector.ExhaustiveDataSelector.find_items">
+<span class="sig-name descname"><span class="pre">find_items</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dtype</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dfilt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sfilt</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/data_selector.html#ExhaustiveDataSelector.find_items"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.data_selector.ExhaustiveDataSelector.find_items" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="capsul.datasel.data_selector.FilesListSelector">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">capsul.datasel.data_selector.</span></span><span class="sig-name descname"><span class="pre">FilesListSelector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">files_list</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/data_selector.html#FilesListSelector"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.data_selector.FilesListSelector" title="Link to this definition">¶</a></dt>
+<dd><p>Iterates over a given files list. Each element is a dict with one item:
+“path”. No attributes.</p>
+<p>You normally use it as as data source (<code class="docutils literal notranslate"><span class="pre">upstream_selector</span></code>) for a
+<a class="reference internal" href="#capsul.datasel.data_parser.DataParser" title="capsul.datasel.data_parser.DataParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataParser</span></code></a></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="capsul.datasel.data_selector.FilesListSelector.find_items">
+<span class="sig-name descname"><span class="pre">find_items</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dtype</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dfilt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sfilt</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/data_selector.html#FilesListSelector.find_items"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.data_selector.FilesListSelector.find_items" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="capsul.datasel.data_selector.MetadataAssociator">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">capsul.datasel.data_selector.</span></span><span class="sig-name descname"><span class="pre">MetadataAssociator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/data_selector.html#MetadataAssociator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.data_selector.MetadataAssociator" title="Link to this definition">¶</a></dt>
+<dd><p>Associate metadata to each element of a DataSelector.</p>
+<p>An upstream_selector needs to be used, and a list (or any iterable) of
+dicts (metadata) needs to be passed to it. It will add the metadata
+attributes to each item, so the source selector and the number of
+elements of the metadata list must match.</p>
+<p>Contrarily to <a class="reference internal" href="#capsul.datasel.data_parser.DataFilter" title="capsul.datasel.data_parser.DataFilter"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFilter</span></code></a>, metadata attributes
+here are not used for selection and filtering, but for assignment to
+each item.</p>
+<p>Ex:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sel</span> <span class="o">=</span> <span class="n">data_selector</span><span class="o">.</span><span class="n">get_data_selector</span><span class="p">(</span>
+    <span class="n">data_dir</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">'metadata'</span><span class="p">,</span> <span class="n">upstream_selector</span><span class="o">=</span><span class="p">{</span><span class="s1">'files_list'</span><span class="p">:</span> <span class="p">[</span>
+        <span class="s1">'/home/charles-axel/data/mri1.nii.gz'</span><span class="p">,</span>
+        <span class="s1">'/home/charles-axel/data/mri2.nii.gz'</span><span class="p">]},</span>
+    <span class="n">metadata</span><span class="o">=</span><span class="p">[{</span><span class="s1">'subject'</span><span class="p">:</span> <span class="s1">'guillaumot'</span><span class="p">,</span> <span class="s1">'acquisition'</span><span class="p">:</span> <span class="s1">'1777'</span><span class="p">},</span>
+              <span class="p">{</span><span class="s2">"subject"</span><span class="p">:</span> <span class="s1">'hericart'</span><span class="p">,</span> <span class="s1">'acquisition'</span><span class="p">:</span> <span class="s1">'1809'</span><span class="p">}])</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">sel</span><span class="o">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">data_types</span><span class="o">=</span><span class="p">[</span>
+        <span class="s1">'morphologist.capsul.morphologist.Morphologist.t1mri'</span><span class="p">],</span>
+    <span class="n">fom</span><span class="o">=</span><span class="s1">'morphologist-auto-1.0'</span><span class="p">)</span>
+<span class="n">data</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="p">[(</span><span class="s1">'morphologist.capsul.morphologist.Morphologist.t1mri'</span><span class="p">,</span>
+     <span class="p">[{</span><span class="s1">'path'</span><span class="p">:</span> <span class="s1">'/home/charles-axel/data/mri1.nii.gz'</span><span class="p">,</span>
+       <span class="s1">'subject'</span><span class="p">:</span> <span class="s1">'guillaumot'</span><span class="p">,</span>
+       <span class="s1">'acquisition'</span><span class="p">:</span> <span class="s1">'1777'</span><span class="p">},</span>
+      <span class="p">{</span><span class="s1">'path'</span><span class="p">:</span> <span class="s1">'/home/charles-axel/data/mri2.nii.gz'</span><span class="p">,</span>
+       <span class="s1">'subject'</span><span class="p">:</span> <span class="s1">'hericart'</span><span class="p">,</span>
+       <span class="s1">'acquisition'</span><span class="p">:</span> <span class="s1">'1809'</span><span class="p">}])]</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="capsul.datasel.data_selector.MetadataAssociator.find_items">
+<span class="sig-name descname"><span class="pre">find_items</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dtype</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dfilt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sfilt</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/data_selector.html#MetadataAssociator.find_items"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.data_selector.MetadataAssociator.find_items" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="capsul.datasel.data_selector.get_data_selector">
+<span class="sig-prename descclassname"><span class="pre">capsul.datasel.data_selector.</span></span><span class="sig-name descname"><span class="pre">get_data_selector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">engine</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_types</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_filters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">database_sqlite</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type_labels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">status_for_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index_status</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/data_selector.html#get_data_selector"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.data_selector.get_data_selector" title="Link to this definition">¶</a></dt>
+<dd><p>Factory function to build a data selector corresponding to the given
+criterions. Mainly, if <code class="docutils literal notranslate"><span class="pre">database_sqlite</span></code> provides a SQLite filename, then
+a SQLite data selector will be returned.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">type</span></code> parameter allows to select the intended data selector. If
+omitted, the type will be guessed from other parameters, if possible.</p>
+<p>Currently supported types are:</p>
+<dl class="simple">
+<dt>sqlite:</dt><dd><p><a class="reference internal" href="#capsul.datasel.sqlite_dataselector.SQLiteDataSelector" title="capsul.datasel.sqlite_dataselector.SQLiteDataSelector"><code class="xref py py-class docutils literal notranslate"><span class="pre">SQLiteDataSelector</span></code></a></p>
+</dd>
+<dt>files_list:</dt><dd><p><a class="reference internal" href="#capsul.datasel.data_selector.FilesListSelector" title="capsul.datasel.data_selector.FilesListSelector"><code class="xref py py-class docutils literal notranslate"><span class="pre">FilesListSelector</span></code></a></p>
+</dd>
+<dt>dict_list:</dt><dd><p><a class="reference internal" href="#capsul.datasel.data_selector.DictListSelector" title="capsul.datasel.data_selector.DictListSelector"><code class="xref py py-class docutils literal notranslate"><span class="pre">DictListSelector</span></code></a></p>
+</dd>
+<dt>exhaustive:</dt><dd><p><a class="reference internal" href="#capsul.datasel.data_selector.ExhaustiveDataSelector" title="capsul.datasel.data_selector.ExhaustiveDataSelector"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExhaustiveDataSelector</span></code></a></p>
+</dd>
+<dt>parser:</dt><dd><p><a class="reference internal" href="#capsul.datasel.data_parser.DataParser" title="capsul.datasel.data_parser.DataParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataParser</span></code></a></p>
+</dd>
+<dt>filter:</dt><dd><p><a class="reference internal" href="#capsul.datasel.data_parser.DataFilter" title="capsul.datasel.data_parser.DataFilter"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFilter</span></code></a></p>
+</dd>
+<dt>metadata:</dt><dd><p><a class="reference internal" href="#capsul.datasel.data_selector.MetadataAssociator" title="capsul.datasel.data_selector.MetadataAssociator"><code class="xref py py-class docutils literal notranslate"><span class="pre">MetadataAssociator</span></code></a></p>
+</dd>
+</dl>
+<p>The <code class="docutils literal notranslate"><span class="pre">upstream_selector</span></code> parameter can be used to build a chain of
+selectors: the value of this parameter is a dictionary defining the
+upstream selector in the chain, and it may also conain an
+upstream_selector, and so on.</p>
+<p>The status_for_type is a dictionary of {type: function}. Such functions
+will be called to evaluate the status of a file of the given type. For
+instance, you may use the <a class="reference internal" href="#capsul.datasel.data_selector.DataSelector.get_qc_status" title="capsul.datasel.data_selector.DataSelector.get_qc_status"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataSelector.get_qc_status()</span></code></a> function to
+read Morphologist QC status files and get a status code from them.</p>
+<p>Ex:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sel</span> <span class="o">=</span> <span class="n">data_selector</span><span class="o">.</span><span class="n">get_data_selector</span><span class="p">(</span>
+    <span class="s1">'/home/charles-axel/raw_data'</span><span class="p">,</span>
+    <span class="n">fom</span><span class="o">=</span><span class="s1">'raw-bids-1.0'</span><span class="p">,</span>
+    <span class="n">upstream_selector</span><span class="o">=</span><span class="p">{</span><span class="s1">'type'</span><span class="p">:</span> <span class="s1">'exhaustive'</span><span class="p">})</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">sel</span><span class="o">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">data_types</span><span class="o">=</span><span class="p">[</span><span class="s1">'morphologist.capsul.import_t1_mri.ImportT1Mri.input'</span><span class="p">],</span>
+    <span class="n">data_filters</span><span class="o">=</span><span class="p">{</span><span class="s1">'.*'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'subject'</span><span class="p">:</span> <span class="s1">'^hericart$'</span><span class="p">}})</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+<section id="module-capsul.datasel.data_parser">
+<span id="capsul-datasel-data-parser-submodule"></span><h2>capsul.datasel.data_parser submodule<a class="headerlink" href="#module-capsul.datasel.data_parser" title="Link to this heading">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="capsul.datasel.data_parser.DataFilter">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">capsul.datasel.data_parser.</span></span><span class="sig-name descname"><span class="pre">DataFilter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">engine</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_types</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_filters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type_labels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">status_for_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">upstream_selector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/data_parser.html#DataFilter"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.data_parser.DataFilter" title="Link to this definition">¶</a></dt>
+<dd><p>Data filter.</p>
+<p>Contrarily to <a class="reference internal" href="#capsul.datasel.data_parser.DataParser" title="capsul.datasel.data_parser.DataParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataParser</span></code></a> this <code class="xref py py-class docutils literal notranslate"><span class="pre">DataSelector</span></code> does not parse
+a filesystem directory, nor a list of files as input, but works using an
+upstream <code class="xref py py-class docutils literal notranslate"><span class="pre">DataSelector</span></code> (using <code class="docutils literal notranslate"><span class="pre">upstream_selector</span></code>) which feeds it
+with dictionaries (as output by <code class="xref py py-class docutils literal notranslate"><span class="pre">DataSelector</span></code>). It is thus not
+based on <a class="reference external" href="https://populse.github.io/soma-base/api.html#module-soma.fom" title="(in Soma-base v5.1)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">FOM</span> <span class="pre">descriptions</span></code></a>.</p>
+<p>It performs filtering based on the <code class="docutils literal notranslate"><span class="pre">data_filters</span></code> list or dict.</p>
+<p>Filters values, given using <code class="docutils literal notranslate"><span class="pre">data_filters</span></code> are regular expressions,
+that is if you are looking for exact
+<code class="docutils literal notranslate"><span class="pre">subject</span> <span class="pre">=</span> <span class="pre">&quot;charles-axel&quot;</span></code>, you should use:
+<code class="docutils literal notranslate"><span class="pre">{&quot;subject&quot;:</span> <span class="pre">&quot;^charles-axel$&quot;}</span></code> to avoid fortuitous matches.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="capsul.datasel.data_parser.DataFilter.find_items">
+<span class="sig-name descname"><span class="pre">find_items</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dtype</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dfilt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sfilt</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/data_parser.html#DataFilter.find_items"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.data_parser.DataFilter.find_items" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="capsul.datasel.data_parser.DataParser">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">capsul.datasel.data_parser.</span></span><span class="sig-name descname"><span class="pre">DataParser</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">engine</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_types</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_filters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type_labels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">status_for_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">upstream_selector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/data_parser.html#DataParser"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.data_parser.DataParser" title="Link to this definition">¶</a></dt>
+<dd><p>Data selector which will parse existing files on a filesystem based on
+the <a class="reference external" href="https://populse.github.io/soma-base/api.html#module-soma.fom" title="(in Soma-base v5.1)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">FOM</span> <span class="pre">description</span> <span class="pre">system</span></code></a>.</p>
+<p>The parser allows to perform filtering in the same time, ie will somewhat
+avoid to walk into directories trees where nothing has to be found, but
+this optimization is severly limited (patterns are built, then we make use
+of <a class="reference external" href="https://docs.python.org/3.10/library/glob.html#glob.glob" title="(in Python v3.10)"><code class="xref py py-func docutils literal notranslate"><span class="pre">glob.glob()</span></code></a>).</p>
+<p>Filters values, given using <code class="docutils literal notranslate"><span class="pre">data_filters</span></code> are regular expressions,
+that is if you are looking for exact
+<code class="docutils literal notranslate"><span class="pre">subject</span> <span class="pre">=</span> <span class="pre">&quot;charles-axel&quot;</span></code>, you should use:
+<code class="docutils literal notranslate"><span class="pre">{&quot;subject&quot;:</span> <span class="pre">&quot;^charles-axel$&quot;}</span></code> to avoid fortuitous matches.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="capsul.datasel.data_parser.DataParser.find_items">
+<span class="sig-name descname"><span class="pre">find_items</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dtype</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dfilt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sfilt</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/data_parser.html#DataParser.find_items"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.data_parser.DataParser.find_items" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-capsul.datasel.sqlite_dataselector">
+<span id="capsul-datasel-sqlite-dataselector-submodule"></span><h2>capsul.datasel.sqlite_dataselector submodule<a class="headerlink" href="#module-capsul.datasel.sqlite_dataselector" title="Link to this heading">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="capsul.datasel.sqlite_dataselector.SQLiteDataSelector">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">capsul.datasel.sqlite_dataselector.</span></span><span class="sig-name descname"><span class="pre">SQLiteDataSelector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/sqlite_dataselector.html#SQLiteDataSelector"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.sqlite_dataselector.SQLiteDataSelector" title="Link to this definition">¶</a></dt>
+<dd><p>SQLite DataSelector parser.</p>
+<p>Performs the same as <a class="reference internal" href="#capsul.datasel.data_parser.DataParser" title="capsul.datasel.data_parser.DataParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataParser</span></code></a> but
+using a SQLite database requests to avoid actual filesystem parsing.</p>
+<p>The SQLite database contains all FOM-related entries for all files within a
+dataset. The database can be built using the <a class="reference internal" href="#capsul.datasel.sqlite_dataselector.SQLiteDataSelector.build_sqlite_index" title="capsul.datasel.sqlite_dataselector.SQLiteDataSelector.build_sqlite_index"><code class="xref py py-meth docutils literal notranslate"><span class="pre">build_sqlite_index()</span></code></a>
+method.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="capsul.datasel.sqlite_dataselector.SQLiteDataSelector.build_sqlite_index">
+<span class="sig-name descname"><span class="pre">build_sqlite_index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/sqlite_dataselector.html#SQLiteDataSelector.build_sqlite_index"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.sqlite_dataselector.SQLiteDataSelector.build_sqlite_index" title="Link to this definition">¶</a></dt>
+<dd><p>Builds the SQLite database for the given FOM</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="capsul.datasel.sqlite_dataselector.SQLiteDataSelector.find_items">
+<span class="sig-name descname"><span class="pre">find_items</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dtype</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dfilt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sfilt</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/sqlite_dataselector.html#SQLiteDataSelector.find_items"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.sqlite_dataselector.SQLiteDataSelector.find_items" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="capsul.datasel.sqlite_dataselector.SQLiteDataSelector.regex_condition">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">regex_condition</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">col</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pattern</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/capsul/datasel/sqlite_dataselector.html#SQLiteDataSelector.regex_condition"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capsul.datasel.sqlite_dataselector.SQLiteDataSelector.regex_condition" title="Link to this definition">¶</a></dt>
+<dd><p>Internal utility function for SQL <code class="docutils literal notranslate"><span class="pre">REGEX</span></code> optimization: according
+to the regex pattern content, use one of <code class="docutils literal notranslate"><span class="pre">WHERE</span> <span class="pre">X</span> <span class="pre">=</span> <span class="pre">y</span></code>, or <code class="docutils literal notranslate"><span class="pre">GLOB</span></code>,
+or <code class="docutils literal notranslate"><span class="pre">GLOB</span></code> + <code class="docutils literal notranslate"><span class="pre">REGEX</span></code> to pre-fitler the calls to the python
+<code class="docutils literal notranslate"><span class="pre">_regexp</span></code> function, or last, fallback to <code class="docutils literal notranslate"><span class="pre">REGEX</span></code>.</p>
+<p>Returns (SQL fragment, parameter) equivalent to
+<cite>col REGEXP pattern</cite>.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+  <div>
+    <h3><a href="../index.html">Table of Contents</a></h3>
+    <ul>
+<li><a class="reference internal" href="#">capsul.datasel module</a><ul>
+<li><a class="reference internal" href="#module-capsul.datasel.data_selector">capsul.datasel.data_selector submodule</a><ul>
+<li><a class="reference internal" href="#capsul.datasel.data_selector.DataSelector"><code class="docutils literal notranslate"><span class="pre">DataSelector</span></code></a><ul>
+<li><a class="reference internal" href="#capsul.datasel.data_selector.DataSelector.classes_registry"><code class="docutils literal notranslate"><span class="pre">DataSelector.classes_registry</span></code></a></li>
+<li><a class="reference internal" href="#capsul.datasel.data_selector.DataSelector.find_items"><code class="docutils literal notranslate"><span class="pre">DataSelector.find_items()</span></code></a></li>
+<li><a class="reference internal" href="#capsul.datasel.data_selector.DataSelector.get_data"><code class="docutils literal notranslate"><span class="pre">DataSelector.get_data()</span></code></a></li>
+<li><a class="reference internal" href="#capsul.datasel.data_selector.DataSelector.get_qc_status"><code class="docutils literal notranslate"><span class="pre">DataSelector.get_qc_status()</span></code></a></li>
+<li><a class="reference internal" href="#capsul.datasel.data_selector.DataSelector.status_str"><code class="docutils literal notranslate"><span class="pre">DataSelector.status_str</span></code></a></li>
+<li><a class="reference internal" href="#capsul.datasel.data_selector.DataSelector.statuses"><code class="docutils literal notranslate"><span class="pre">DataSelector.statuses</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#capsul.datasel.data_selector.DictListSelector"><code class="docutils literal notranslate"><span class="pre">DictListSelector</span></code></a><ul>
+<li><a class="reference internal" href="#capsul.datasel.data_selector.DictListSelector.find_items"><code class="docutils literal notranslate"><span class="pre">DictListSelector.find_items()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#capsul.datasel.data_selector.ExhaustiveDataSelector"><code class="docutils literal notranslate"><span class="pre">ExhaustiveDataSelector</span></code></a><ul>
+<li><a class="reference internal" href="#capsul.datasel.data_selector.ExhaustiveDataSelector.find_items"><code class="docutils literal notranslate"><span class="pre">ExhaustiveDataSelector.find_items()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#capsul.datasel.data_selector.FilesListSelector"><code class="docutils literal notranslate"><span class="pre">FilesListSelector</span></code></a><ul>
+<li><a class="reference internal" href="#capsul.datasel.data_selector.FilesListSelector.find_items"><code class="docutils literal notranslate"><span class="pre">FilesListSelector.find_items()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#capsul.datasel.data_selector.MetadataAssociator"><code class="docutils literal notranslate"><span class="pre">MetadataAssociator</span></code></a><ul>
+<li><a class="reference internal" href="#capsul.datasel.data_selector.MetadataAssociator.find_items"><code class="docutils literal notranslate"><span class="pre">MetadataAssociator.find_items()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#capsul.datasel.data_selector.get_data_selector"><code class="docutils literal notranslate"><span class="pre">get_data_selector()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-capsul.datasel.data_parser">capsul.datasel.data_parser submodule</a><ul>
+<li><a class="reference internal" href="#capsul.datasel.data_parser.DataFilter"><code class="docutils literal notranslate"><span class="pre">DataFilter</span></code></a><ul>
+<li><a class="reference internal" href="#capsul.datasel.data_parser.DataFilter.find_items"><code class="docutils literal notranslate"><span class="pre">DataFilter.find_items()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#capsul.datasel.data_parser.DataParser"><code class="docutils literal notranslate"><span class="pre">DataParser</span></code></a><ul>
+<li><a class="reference internal" href="#capsul.datasel.data_parser.DataParser.find_items"><code class="docutils literal notranslate"><span class="pre">DataParser.find_items()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-capsul.datasel.sqlite_dataselector">capsul.datasel.sqlite_dataselector submodule</a><ul>
+<li><a class="reference internal" href="#capsul.datasel.sqlite_dataselector.SQLiteDataSelector"><code class="docutils literal notranslate"><span class="pre">SQLiteDataSelector</span></code></a><ul>
+<li><a class="reference internal" href="#capsul.datasel.sqlite_dataselector.SQLiteDataSelector.build_sqlite_index"><code class="docutils literal notranslate"><span class="pre">SQLiteDataSelector.build_sqlite_index()</span></code></a></li>
+<li><a class="reference internal" href="#capsul.datasel.sqlite_dataselector.SQLiteDataSelector.find_items"><code class="docutils literal notranslate"><span class="pre">SQLiteDataSelector.find_items()</span></code></a></li>
+<li><a class="reference internal" href="#capsul.datasel.sqlite_dataselector.SQLiteDataSelector.regex_condition"><code class="docutils literal notranslate"><span class="pre">SQLiteDataSelector.regex_condition()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+  </div>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../genindex.html" title="General Index"
+             >index</a></li>
+        <li class="right" >
+          <a href="../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="../index.html">CAPSUL</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">CAPSUL</a></li> 
+      </ul>
+    </div>
+    <div class="footer" role="contentinfo">
+    &#169; Copyright 2026, Populse team &lt;support@brainvisa.info&gt;.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.1.3.
+    </div>
+  </body>
+</html>

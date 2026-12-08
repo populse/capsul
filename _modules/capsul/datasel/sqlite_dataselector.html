@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+    <title>CAPSUL &#8212; CAPSUL - Chain algorithm in pipelines and execute in many contexts</title>
+  <!-- htmltitle is before nature.css - we use this hack to load bootstrap first -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="../../../_static/css/bootstrap.min.css" media="screen" />
+  <link rel="stylesheet" href="../../../_static/css/bootstrap-responsive.css"/>
+  <link rel="icon" href="../../../_static/capsul_logo.svg"/>
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=f0b81668" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+    
+    <script src="../../../_static/documentation_options.js?v=727d2f68"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+
+  <!-- sidebar -->
+  
+   
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="../../../_static/js/bootstrap.min.js" type="application/javascript"></script>
+
+  <script type="application/javascript">
+    $("div.buttonNext, div.buttonPrevious").hover(
+       function () {
+           $(this).css('background-color', '#FF9C34');
+       },
+       function () {
+           $(this).css('background-color', '#A7D6E2');
+       }
+    );
+    var bodywrapper = $('.bodywrapper');
+    var sidebarbutton = $('#sidebarbutton');
+    sidebarbutton.css({'height': '900px'});
+  </script>
+
+  <div class="header" style="display: inline; width: 80%; margin-left:10%;">
+    <a href="../../../index.html">
+    <img src="../../../_static/capsul_logo.svg" alt="Capsul logo" style="display: inline; height:4em;"/>
+    </a >
+    <div class="navbar" style="display: inline;">
+      <ul>
+        <li><a href="../../../index.html">Home</a></li>
+        <li><a href="../../../installation.html">Installation</a></li>
+        <li class="btn-li">
+          <div class="btn-group">
+            <a href="../../../documentation.html">Documentation</a>
+            <a class="btn dropdown-toggle" data-toggle="dropdown">
+              <span class="caret"></span>
+            </a>
+            <ul class="dropdown-menu">
+              <li class="link-title">CAPSUL</li>
+              <li><a href="../../../user_guide_tree/index.html">User guide</a></li>
+              <li><a href="../../../api/index.html">API</a></li>
+            </ul>
+          </div>
+        </li>
+        <li>
+          <!-- form action="search.html" method="get" style="display: inline-block;"></form>
+            <input type="text" class="search-header" name="q" placeholder="search documentation..." value=""></input>
+            <button type="submit" >search</button>
+          </form -->
+          <form class="search_box" method="get" action="http://www.google.com/search" style="display: inline-block;">
+            <input class="search-header" type="text" name="q" placeholder="search documentation..." />
+            <input class="submit" type="image" src="../../../_static/find_read.png" value="Search" />
+            <input type="hidden" name="sitesearch" value="brainvisa.info/capsul" />
+          </form>
+        </li>
+      </ul>
+    </div> <!-- end navbar -->
+  </div>
+
+
+  </head><body>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../../genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="../../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="../../../index.html">CAPSUL</a> &#187;</li>
+          <li class="nav-item nav-item-1"><a href="../../index.html" accesskey="U">Module code</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">CAPSUL</a></li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <h1>Source code for capsul.datasel.sqlite_dataselector</h1><div class="highlight"><pre>
+<span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.data_parser</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataParser</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">traits.api</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">traits</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">capsul.info</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cinfo</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">capsul.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pipeline</span><span class="p">,</span> <span class="n">Process</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sqlite3</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os.path</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">osp</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">lru_cache</span>
+
+
+<div class="viewcode-block" id="SQLiteDataSelector">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.sqlite_dataselector.SQLiteDataSelector">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SQLiteDataSelector</span><span class="p">(</span><span class="n">DataParser</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">''' SQLite DataSelector parser.</span>
+
+<span class="sd">    Performs the same as :class:`~.data_parser.DataParser` but</span>
+<span class="sd">    using a SQLite database requests to avoid actual filesystem parsing.</span>
+
+<span class="sd">    The SQLite database contains all FOM-related entries for all files within a</span>
+<span class="sd">    dataset. The database can be built using the :meth:`build_sqlite_index`</span>
+<span class="sd">    method.</span>
+<span class="sd">    '''</span>
+
+    <span class="n">selector_name</span> <span class="o">=</span> <span class="s1">'sqlite'</span>
+
+    <span class="n">IndexStatus</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s1">'Use'</span><span class="p">,</span>
+        <span class="s1">'Force'</span><span class="p">,</span>
+        <span class="s1">'Set_if_absent'</span>
+    <span class="p">}</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">256</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_compile</span><span class="p">(</span><span class="n">pattern</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">pattern</span><span class="p">)</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_regexp</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="c1"># SQLite calls _regexp(pattern, value)</span>
+        <span class="k">if</span> <span class="n">pattern</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="n">SQLiteDataSelector</span><span class="o">.</span><span class="n">_compile</span><span class="p">(</span><span class="n">pattern</span><span class="p">)</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+
+    <span class="n">_META</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">'[.^$*+?</span><span class="si">{}</span><span class="s1">\[\]</span><span class="se">\\</span><span class="s1">|()]'</span><span class="p">)</span>   <span class="c1"># regex metachars</span>
+    <span class="n">_QUANT</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="s1">'*?{+'</span><span class="p">)</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_glob_escape</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+        <span class="c1"># GLOB does not have escape chars: we use * ? [ between brackets</span>
+        <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">'([*?\[])'</span><span class="p">,</span> <span class="sa">r</span><span class="s1">'[\1]'</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>
+
+<div class="viewcode-block" id="SQLiteDataSelector.regex_condition">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.sqlite_dataselector.SQLiteDataSelector.regex_condition">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">regex_condition</span><span class="p">(</span><span class="n">col</span><span class="p">,</span> <span class="n">pattern</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">''' Internal utility function for SQL ``REGEX`` optimization: according</span>
+<span class="sd">        to the regex pattern content, use one of ``WHERE X = y``, or ``GLOB``,</span>
+<span class="sd">        or ``GLOB`` + ``REGEX`` to pre-fitler the calls to the python</span>
+<span class="sd">        ``_regexp`` function, or last, fallback to ``REGEX``.</span>
+
+<span class="sd">        Returns (SQL fragment, parameter) equivalent to</span>
+<span class="sd">        `col REGEXP pattern`.</span>
+<span class="sd">        '''</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">pattern</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'^'</span><span class="p">)</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="n">pattern</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">'$'</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">pattern</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">'</span><span class="se">\\</span><span class="s1">$'</span><span class="p">)</span>
+        <span class="n">core</span> <span class="o">=</span> <span class="n">pattern</span><span class="p">[</span><span class="mi">1</span> <span class="k">if</span> <span class="n">start</span> <span class="k">else</span> <span class="mi">0</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span> <span class="k">if</span> <span class="n">end</span> <span class="k">else</span> <span class="kc">None</span><span class="p">]</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">SQLiteDataSelector</span><span class="o">.</span><span class="n">_META</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">core</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">m</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># pure literal</span>
+            <span class="k">if</span> <span class="n">start</span> <span class="ow">and</span> <span class="n">end</span><span class="p">:</span>
+                <span class="c1"># index</span>
+                <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s2"> = ?"</span><span class="p">,</span> <span class="p">[</span><span class="n">core</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">start</span><span class="p">:</span>
+                <span class="c1"># index (prefix)</span>
+                <span class="k">return</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s2"> GLOB ?"</span><span class="p">,</span>
+                        <span class="p">[</span><span class="n">SQLiteDataSelector</span><span class="o">.</span><span class="n">_glob_escape</span><span class="p">(</span><span class="n">core</span><span class="p">)</span> <span class="o">+</span> <span class="s1">'*'</span><span class="p">])</span>
+            <span class="k">if</span> <span class="n">end</span><span class="p">:</span>
+                <span class="c1"># scan, in C</span>
+                <span class="k">return</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s2"> GLOB ?"</span><span class="p">,</span>
+                        <span class="p">[</span><span class="s1">'*'</span> <span class="o">+</span> <span class="n">SQLiteDataSelector</span><span class="o">.</span><span class="n">_glob_escape</span><span class="p">(</span><span class="n">core</span><span class="p">)])</span>
+            <span class="c1"># scan, in C</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"instr(</span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s2">, ?) &gt; 0"</span><span class="p">,</span> <span class="p">[</span><span class="n">core</span><span class="p">]</span>
+
+        <span class="c1"># true regex : pre-flter indexable on the literal prefix if possible</span>
+        <span class="k">if</span> <span class="n">start</span> <span class="ow">and</span> <span class="s1">'|'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">core</span><span class="p">:</span>
+            <span class="n">prefix</span> <span class="o">=</span> <span class="n">core</span><span class="p">[:</span> <span class="n">m</span><span class="o">.</span><span class="n">start</span><span class="p">()]</span>
+            <span class="c1"># 'abc*' -&gt; 'c' is optional</span>
+            <span class="k">if</span> <span class="n">core</span><span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">start</span><span class="p">()]</span> <span class="ow">in</span> <span class="n">SQLiteDataSelector</span><span class="o">.</span><span class="n">_QUANT</span><span class="p">:</span>
+                <span class="n">prefix</span> <span class="o">=</span> <span class="n">prefix</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">prefix</span><span class="p">:</span>
+                <span class="k">return</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s2"> GLOB ? AND </span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s2"> REGEXP ?"</span><span class="p">,</span>
+                        <span class="p">[</span><span class="n">SQLiteDataSelector</span><span class="o">.</span><span class="n">_glob_escape</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span> <span class="o">+</span> <span class="s1">'*'</span><span class="p">,</span>
+                         <span class="n">pattern</span><span class="p">])</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s2"> REGEXP ?"</span><span class="p">,</span> <span class="p">[</span><span class="n">pattern</span><span class="p">]</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">database</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">database</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">database_sqlite</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'database_sqlite'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">index_status</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'index_status'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">db</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data_parameters</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s1">'database_sqlite'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data_parameters</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s1">'index_status'</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">init_fom</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fom</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">check_parameters</span><span class="p">()</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">database_sqlite</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">traits</span><span class="o">.</span><span class="n">Undefined</span><span class="p">,</span> <span class="s1">''</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">database_sqlite</span> <span class="o">=</span> <span class="n">osp</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">database</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s1">'capsul-</span><span class="si">{</span><span class="n">cinfo</span><span class="o">.</span><span class="n">version_major</span><span class="si">}</span><span class="s1">.</span><span class="si">{</span><span class="n">cinfo</span><span class="o">.</span><span class="n">version_minor</span><span class="si">}</span><span class="s1">.sqlite'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">db</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">database_sqlite</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">create_function</span><span class="p">(</span><span class="s2">"REGEXP"</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">SQLiteDataSelector</span><span class="o">.</span><span class="n">_regexp</span><span class="p">,</span>
+                                <span class="n">deterministic</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">init_fom</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">traits</span><span class="o">.</span><span class="n">Undefined</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">db</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">fom</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">'SELECT fom_name FROM fom'</span><span class="p">))[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">index_status</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">traits</span><span class="o">.</span><span class="n">Undefined</span><span class="p">,</span> <span class="s1">''</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">index_status</span> <span class="o">=</span> <span class="s1">'Set_if_absent'</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">index_status</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">IndexStatus</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s1">'index_status "</span><span class="si">{self.index_status}</span><span class="s1">" not in allowed values: '</span>
+                <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">IndexStatus</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
+<div class="viewcode-block" id="SQLiteDataSelector.find_items">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.sqlite_dataselector.SQLiteDataSelector.find_items">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">find_items</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">dfilt</span><span class="p">,</span> <span class="n">sfilt</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        '''</span>
+        <span class="n">profile</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">if</span> <span class="n">profile</span><span class="p">:</span>
+            <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+
+        <span class="n">proc</span><span class="p">,</span> <span class="n">procname</span><span class="p">,</span> <span class="n">param</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_process</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">dfilt</span><span class="p">)</span>
+        <span class="n">resfilt</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">sfilt</span> <span class="k">if</span> <span class="n">sfilt</span> <span class="k">else</span> <span class="s1">'.*'</span><span class="p">)</span>
+
+        <span class="n">data</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">'PRAGMA table_info(files)'</span><span class="p">)]</span>
+        <span class="n">keys</span> <span class="o">=</span> <span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">cols</span><span class="p">)</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">proc_param_names</span><span class="p">(</span><span class="n">proc</span><span class="p">,</span> <span class="n">procname</span><span class="p">,</span> <span class="n">param</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">procname</span><span class="p">,</span> <span class="n">param</span><span class="p">,</span> <span class="n">att</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+            <span class="n">dfilt2</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">dfilt</span><span class="p">)</span>
+            <span class="n">incompatible</span> <span class="o">=</span> <span class="kc">False</span>
+            <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">att</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">dfilt2</span> <span class="ow">and</span> <span class="n">dfilt2</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">!=</span> <span class="n">v</span><span class="p">:</span>
+                    <span class="n">incompatible</span> <span class="o">=</span> <span class="kc">True</span>
+                    <span class="k">break</span>
+                <span class="n">dfilt2</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">v</span>
+            <span class="k">if</span> <span class="n">incompatible</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">where</span> <span class="o">=</span> <span class="p">{}</span>
+            <span class="n">params</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">dfilt2</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">wherep</span><span class="p">,</span> <span class="n">paramsp</span> <span class="o">=</span> <span class="n">SQLiteDataSelector</span><span class="o">.</span><span class="n">regex_condition</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
+                <span class="n">where</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">wherep</span>
+                <span class="n">params</span> <span class="o">+=</span> <span class="n">paramsp</span>
+            <span class="n">where</span> <span class="o">=</span> <span class="s1">' AND '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s1">'(</span><span class="si">{</span><span class="n">w</span><span class="si">}</span><span class="s1"> OR </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1"> IS NULL)'</span>
+                                 <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">where</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
+
+            <span class="n">where2</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s1">'fom_process = "</span><span class="si">{</span><span class="n">procname</span><span class="si">}</span><span class="s1">"'</span><span class="p">,</span>
+                      <span class="sa">f</span><span class="s1">'fom_parameter = "</span><span class="si">{</span><span class="n">param</span><span class="si">}</span><span class="s1">"'</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">where</span> <span class="o">!=</span> <span class="s1">''</span><span class="p">:</span>
+                <span class="n">where2</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">where</span><span class="p">)</span>
+            <span class="n">sql</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'SELECT </span><span class="si">{</span><span class="n">keys</span><span class="si">}</span><span class="s1"> FROM files WHERE '</span> <span class="o">+</span> <span class="s1">' AND '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">where2</span><span class="p">)</span>
+            <span class="c1"># print('query:', sql, params)</span>
+            <span class="n">items</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">sql</span><span class="p">,</span> <span class="n">params</span><span class="p">))</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">continue</span>  <span class="c1"># look for next name</span>
+            <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">items</span><span class="p">:</span>
+                <span class="n">atts</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">}</span>
+                <span class="n">path</span> <span class="o">=</span> <span class="n">osp</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">database</span><span class="p">,</span> <span class="n">atts</span><span class="p">[</span><span class="s1">'filename'</span><span class="p">])</span>
+                <span class="k">del</span> <span class="n">atts</span><span class="p">[</span><span class="s1">'filename'</span><span class="p">]</span>
+                <span class="n">do_add</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="k">if</span> <span class="n">sfilt</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">resfilt</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="s1">'absent'</span><span class="p">):</span>
+                    <span class="n">status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">status_str</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">file_status</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)]</span>
+                    <span class="c1"># print('status:', status, ', match:', resfilt.match(status))</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">resfilt</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">status</span><span class="p">):</span>
+                        <span class="n">do_add</span> <span class="o">=</span> <span class="kc">False</span>
+                <span class="k">if</span> <span class="n">do_add</span><span class="p">:</span>
+                    <span class="c1"># print('append', path)</span>
+                    <span class="n">data</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s1">'attributes'</span><span class="p">:</span> <span class="n">atts</span><span class="p">,</span> <span class="s1">'path'</span><span class="p">:</span> <span class="n">path</span><span class="p">})</span>
+            <span class="k">break</span>  <span class="c1"># procname found, don't continue search</span>
+
+        <span class="k">if</span> <span class="n">profile</span><span class="p">:</span>
+            <span class="n">t1</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">'    t1 (compl):'</span><span class="p">,</span> <span class="n">t1</span> <span class="o">-</span> <span class="n">t0</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">data</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">proc_param_names</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">proc</span><span class="p">,</span> <span class="n">procname</span><span class="p">,</span> <span class="n">param</span><span class="p">):</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">fallbacks</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">fom</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_engine</span><span class="p">()</span><span class="o">.</span><span class="n">_modules_data</span><span class="p">[</span>
+            <span class="s1">'fom'</span><span class="p">][</span><span class="s1">'all_foms'</span><span class="p">][</span><span class="bp">self</span><span class="o">.</span><span class="n">fom</span><span class="p">]</span>
+        <span class="n">todo</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">proc</span><span class="p">,</span> <span class="n">Pipeline</span><span class="p">):</span>
+            <span class="n">node</span> <span class="o">=</span> <span class="n">proc</span><span class="o">.</span><span class="n">pipeline_node</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">node</span> <span class="o">=</span> <span class="n">proc</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">procname</span><span class="p">:</span>
+            <span class="n">procname</span> <span class="o">=</span> <span class="n">proc</span><span class="o">.</span><span class="n">name</span>
+        <span class="n">todo</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">node</span><span class="p">,</span> <span class="n">procname</span><span class="p">,</span> <span class="n">param</span><span class="p">,</span> <span class="p">{}))</span>
+        <span class="k">while</span> <span class="n">todo</span><span class="p">:</span>
+            <span class="n">node</span><span class="p">,</span> <span class="n">procname</span><span class="p">,</span> <span class="n">param</span><span class="p">,</span> <span class="n">attr</span> <span class="o">=</span> <span class="n">todo</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+            <span class="c1"># check for FOM-imposed attributes on the process</span>
+            <span class="n">fom_patterns</span> <span class="o">=</span> <span class="n">fom</span><span class="o">.</span><span class="n">patterns</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">procname</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">fom_patterns</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">pa</span> <span class="o">=</span> <span class="n">fom_patterns</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'.process_attributes'</span><span class="p">,</span> <span class="p">{})</span>
+                <span class="n">attr</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">pa</span><span class="p">)</span>
+            <span class="n">names</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">procname</span><span class="p">,</span> <span class="n">param</span><span class="p">,</span> <span class="n">attr</span><span class="p">))</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">Process</span><span class="p">):</span>
+                <span class="k">break</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="s1">'process'</span><span class="p">):</span>
+                <span class="n">fb</span> <span class="o">=</span> <span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">param</span><span class="p">,</span> <span class="n">attr</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">fb</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">fallbacks</span><span class="p">:</span>
+                    <span class="n">fallbacks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fb</span><span class="p">)</span>
+            <span class="n">plug</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">plugs</span><span class="p">[</span><span class="n">param</span><span class="p">]</span>
+            <span class="n">links</span> <span class="o">=</span> <span class="p">[</span><span class="n">plug</span><span class="o">.</span><span class="n">links_to</span><span class="p">,</span> <span class="n">plug</span><span class="o">.</span><span class="n">links_from</span><span class="p">][</span><span class="nb">int</span><span class="p">(</span><span class="n">plug</span><span class="o">.</span><span class="n">output</span><span class="p">)]</span>
+            <span class="k">for</span> <span class="n">link</span> <span class="ow">in</span> <span class="n">links</span><span class="p">:</span>
+                <span class="n">todo</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">link</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">procname</span><span class="si">}</span><span class="s1">.</span><span class="si">{</span><span class="n">link</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span> <span class="n">link</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">attr</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="n">names</span> <span class="o">+</span> <span class="p">[</span><span class="n">fb</span> <span class="k">for</span> <span class="n">fb</span> <span class="ow">in</span> <span class="n">fallbacks</span> <span class="k">if</span> <span class="n">fb</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">names</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">prepare_status_column</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># check / add status cols in SQLite database</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">status_db_col</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">index_status</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'Use'</span><span class="p">,</span> <span class="s1">'Force'</span><span class="p">,</span> <span class="s1">'Set_if_absent'</span><span class="p">)</span> \
+                <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">db</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cname</span> <span class="o">=</span> <span class="s1">'database_qc_status'</span>
+            <span class="c1"># # reopen DB in this thread</span>
+            <span class="c1"># if self.database_sqlite:</span>
+            <span class="c1">#     self.db = sqlite3.connect(self.database_sqlite)</span>
+            <span class="n">cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">'PRAGMA table_info(files)'</span><span class="p">)]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">db_cols</span> <span class="o">=</span> <span class="n">cols</span>
+            <span class="k">if</span> <span class="n">cname</span> <span class="ow">in</span> <span class="n">cols</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">status_db_col</span> <span class="o">=</span> <span class="n">cname</span>
+                <span class="k">return</span>  <span class="c1"># OK</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">index_status</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'Force'</span><span class="p">,</span> <span class="s1">'Set_if_absent'</span><span class="p">):</span>
+                <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data_types</span><span class="p">)):</span>
+                    <span class="n">data_type</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">data_types</span><span class="p">[</span><span class="n">col</span><span class="p">]</span>
+                    <span class="n">stat_func</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">status_for_type</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">data_type</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">stat_func</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                        <span class="c1"># create missing column</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+                            <span class="sa">f</span><span class="s1">'ALTER TABLE files ADD </span><span class="si">{</span><span class="n">cname</span><span class="si">}</span><span class="s1"> INTEGER DEFAULT -1'</span><span class="p">)</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">status_db_col</span> <span class="o">=</span> <span class="n">cname</span>
+                        <span class="n">cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span>
+                                <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">'PRAGMA table_info(files)'</span><span class="p">)]</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">db_cols</span> <span class="o">=</span> <span class="n">cols</span>
+                        <span class="k">return</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">file_status</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="n">data_type</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">filename</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">statuses</span><span class="o">.</span><span class="n">ABSENT</span>
+        <span class="n">stat_func</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">status_for_type</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">data_type</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">stat_func</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">status_db_col</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> \
+                    <span class="bp">self</span><span class="o">.</span><span class="n">index_status</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'Use'</span><span class="p">,</span> <span class="s1">'Set_if_absent'</span><span class="p">):</span>
+                <span class="n">rfname</span> <span class="o">=</span> <span class="n">osp</span><span class="o">.</span><span class="n">relpath</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">database</span><span class="p">)</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'file_statuses'</span><span class="p">):</span>
+                    <span class="c1"># cache all statuses in a single request</span>
+                    <span class="n">statusl</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+                        <span class="sa">f</span><span class="s1">'SELECT DISTINCT filename, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">status_db_col</span><span class="si">}</span><span class="s1"> FROM files WHERE </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">status_db_col</span><span class="si">}</span><span class="s1"> IS NOT NULL'</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">file_statuses</span> <span class="o">=</span> <span class="p">{</span>
+                        <span class="n">status</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span> <span class="n">status</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">status</span> <span class="ow">in</span> <span class="n">statusl</span><span class="p">}</span>
+                <span class="n">status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_statuses</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">rfname</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">statuses</span><span class="o">.</span><span class="n">PRESENT</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">status</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">index_status</span> <span class="o">!=</span> <span class="s1">'Set_if_absent'</span><span class="p">:</span>
+                    <span class="k">return</span> <span class="n">status</span>
+                <span class="c1"># print('Empty status')</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="n">stat_func</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">status_db_col</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> \
+                    <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">index_status</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'Force'</span><span class="p">,</span> <span class="s1">'Set_if_absent'</span><span class="p">):</span>
+                <span class="n">rfname</span> <span class="o">=</span> <span class="n">osp</span><span class="o">.</span><span class="n">relpath</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">database</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s1">'UPDATE files SET </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">status_db_col</span><span class="si">}</span><span class="s1">="</span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s1">" WHERE filename="</span><span class="si">{</span><span class="n">rfname</span><span class="si">}</span><span class="s1">"'</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_commit</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'file_statuses'</span><span class="p">):</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">file_statuses</span> <span class="o">=</span> <span class="p">{}</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">file_statuses</span><span class="p">[</span><span class="n">rfname</span><span class="p">]</span> <span class="o">=</span> <span class="n">status</span>
+            <span class="k">return</span> <span class="n">status</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">statuses</span><span class="o">.</span><span class="n">PRESENT</span>
+
+<div class="viewcode-block" id="SQLiteDataSelector.build_sqlite_index">
+<a class="viewcode-back" href="../../../api/datasel.html#capsul.datasel.sqlite_dataselector.SQLiteDataSelector.build_sqlite_index">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">build_sqlite_index</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data_type</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">''' Builds the SQLite database for the given FOM</span>
+<span class="sd">        '''</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">capsul.attributes</span><span class="w"> </span><span class="kn">import</span> <span class="n">fom_index</span>
+
+        <span class="k">if</span> <span class="n">data_type</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">data_types</span> <span class="o">=</span> <span class="p">[</span><span class="n">data_type</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">check_parameters</span><span class="p">()</span>
+        <span class="n">engine</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_engine</span><span class="p">()</span>
+        <span class="n">proc</span><span class="p">,</span> <span class="n">procname</span><span class="p">,</span> <span class="n">param</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_process</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data_types</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="p">{})</span>
+
+        <span class="n">fom_index</span><span class="o">.</span><span class="n">build_fom_sqlite_index</span><span class="p">(</span>
+            <span class="n">engine</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">database_sqlite</span><span class="p">,</span> <span class="n">directory</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">database</span><span class="p">,</span>
+            <span class="n">main_process</span><span class="o">=</span><span class="n">proc</span><span class="p">,</span> <span class="n">clear_db</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+</div>
+
+</pre></div>
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../../genindex.html" title="General Index"
+             >index</a></li>
+        <li class="right" >
+          <a href="../../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="../../../index.html">CAPSUL</a> &#187;</li>
+          <li class="nav-item nav-item-1"><a href="../../index.html" >Module code</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">CAPSUL</a></li> 
+      </ul>
+    </div>
+    <div class="footer" role="contentinfo">
+    &#169; Copyright 2026, Populse team &lt;support@brainvisa.info&gt;.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.1.3.
+    </div>
+  </body>
+</html>
