@@ -26,4 +26,3 @@ capsul.datasel.sqlite_dataselector submodule
 
 .. automodule:: capsul.datasel.sqlite_dataselector
     :members:
-

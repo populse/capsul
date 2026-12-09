@@ -237,7 +237,7 @@ querying / filtering and returns data found.</p>
 <p>The keyword arguments allow to specify selection parameters. The base
 ones are listed here, but specialized selectors may support more
 parameters. Some of them may be given upon construction (see
-<a class="reference internal" href="#capsul.datasel.data_selector.get_data_selector" title="capsul.datasel.data_selector.get_data_selector"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_data_selector()</span></code></a>), and might be overriden here.</p>
+<a class="reference internal" href="#capsul.datasel.data_selector.get_data_selector" title="capsul.datasel.data_selector.get_data_selector"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_data_selector()</span></code></a>), and might be overridden here.</p>
 <dl>
 <dt>database: str</dt><dd><p>database directory to query</p>
 </dd>
@@ -391,7 +391,7 @@ omitted, the type will be guessed from other parameters, if possible.</p>
 </dl>
 <p>The <code class="docutils literal notranslate"><span class="pre">upstream_selector</span></code> parameter can be used to build a chain of
 selectors: the value of this parameter is a dictionary defining the
-upstream selector in the chain, and it may also conain an
+upstream selector in the chain, and it may also contain an
 upstream_selector, and so on.</p>
 <p>The status_for_type is a dictionary of {type: function}. Such functions
 will be called to evaluate the status of a file of the given type. For
@@ -440,7 +440,7 @@ that is if you are looking for exact
 the <a class="reference external" href="https://populse.github.io/soma-base/api.html#module-soma.fom" title="(in Soma-base v5.1)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">FOM</span> <span class="pre">description</span> <span class="pre">system</span></code></a>.</p>
 <p>The parser allows to perform filtering in the same time, ie will somewhat
 avoid to walk into directories trees where nothing has to be found, but
-this optimization is severly limited (patterns are built, then we make use
+this optimization is severely limited (patterns are built, then we make use
 of <a class="reference external" href="https://docs.python.org/3.10/library/glob.html#glob.glob" title="(in Python v3.10)"><code class="xref py py-func docutils literal notranslate"><span class="pre">glob.glob()</span></code></a>).</p>
 <p>Filters values, given using <code class="docutils literal notranslate"><span class="pre">data_filters</span></code> are regular expressions,
 that is if you are looking for exact
