@@ -14,7 +14,7 @@ class DataParser(DataSelector):
 
     The parser allows to perform filtering in the same time, ie will somewhat
     avoid to walk into directories trees where nothing has to be found, but
-    this optimization is severly limited (patterns are built, then we make use
+    this optimization is severely limited (patterns are built, then we make use
     of :py:func:`glob.glob`).
 
     Filters values, given using ``data_filters`` are regular expressions,
@@ -132,7 +132,7 @@ class DataParser(DataSelector):
                             if not keep:
                                 break
                             if not found:
-                                # no key matches the resquested one: reject
+                                # no key matches the requested one: reject
                                 # (this behaviour is sometimes questionable if k is a
                                 # pattern)
                                 keep = False
@@ -234,7 +234,7 @@ class DataFilter(DataSelector):
                 if not keep:
                     break
                 if not found:
-                    # no key matches the resquested one: reject
+                    # no key matches the requested one: reject
                     # (this behaviour is sometimes questionable if k is a
                     # pattern)
                     keep = False

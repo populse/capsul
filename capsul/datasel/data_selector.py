@@ -140,7 +140,7 @@ class DataSelector:
         The keyword arguments allow to specify selection parameters. The base
         ones are listed here, but specialized selectors may support more
         parameters. Some of them may be given upon construction (see
-        :func:`get_data_selector`), and might be overriden here.
+        :func:`get_data_selector`), and might be overridden here.
 
         database: str
             database directory to query
@@ -459,7 +459,7 @@ def get_data_selector(database, engine=None, fom=None, data_types=None,
 
     The ``upstream_selector`` parameter can be used to build a chain of
     selectors: the value of this parameter is a dictionary defining the
-    upstream selector in the chain, and it may also conain an
+    upstream selector in the chain, and it may also contain an
     upstream_selector, and so on.
 
     The status_for_type is a dictionary of {type: function}. Such functions
